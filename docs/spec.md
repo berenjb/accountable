@@ -469,10 +469,18 @@ The brand's colors and sizes are named variables in one file, so dark mode can l
 
 ### Mockups
 
-The next step is three mockups of the dashboard and the pipeline, in `docs/mockups/`. Each one uses this spec's colors, fonts and rules, and the same sample figures. Each one takes a different approach to layout and density, for example:
+Three mockups of the dashboard and the pipeline are in `docs/mockups/`, all using the same sample figures: `1-roomy` (Midnight sidebar), `2-compact` (light sidebar) and `3-wide` (navigation along the top).
 
-- a Midnight sidebar with roomy panels
-- a light sidebar with a denser, table-like dashboard
-- navigation along the top with large figures
+**The owner chose mockup 2, with the board colors from mockup 3,** on Dec 24, 2026. `2-compact.html` now shows the combined design, and it's the one to build from.
 
-You pick one, and this section records your choice and the reasons for it.
+- **What was chosen:** the owner liked mockup 2 overall and preferred mockup 3's colors on the board.
+- **What mockup 2 offers:** the dashboard's figures, charts, follow-ups and recent activity all fit on one 1440x900 screen, which suits someone who uses it all day.
+
+What this settles:
+
+- **Sidebar:** white, 176px wide. The current section has a Cerulean tint behind it.
+- **Dashboard:** the four figures share one panel. Below are three columns: the charts and funnel, the follow-ups, and recent activity. The line chart sits above the bar chart and they share one month axis.
+- **Funnel:** left-aligned bars, with each stage's name, value and number of deals beside its bar.
+- **Board:** each column has a header filled with its stage color, over a column in that color's light tint, with compact white cards. Lost uses the tint `#E1E8EA`.
+- **Column names** are 19px bold, large enough to be read on the brand colors. They're white on Cerulean and deep Raspberry, and Midnight on the rest. The figures below them are Midnight on the tint.
+- **Section headings** are 16px on this denser layout, in place of 18px.
