@@ -11,7 +11,7 @@ import { KindIcon } from './entry-parts'
 const schema = z.object({
   kind: z.enum(LOGGED_KINDS),
   description: z.string().trim().min(1, 'Enter a description').max(5000, 'Use 5,000 characters or fewer'),
-  occurred_at: z.string(),
+  occurred_at: z.string().min(1, 'Enter a date and time'),
   follow_up_date: z.string(),
 })
 
@@ -24,29 +24,36 @@ type ActivityFormProps = {
 }
 
 export function ActivityForm({ entry, saving, onSave, onCancel }: ActivityFormProps) {
-  const happened = entry ? toLocalInput(new Date(entry.occurred_at)) : ''
-  const { register, control, handleSubmit, reset, setError, formState: { errors } } = useForm({
+  const start = () => ({
+    kind: entry?.kind ?? 'Note',
+    description: entry?.description ?? '',
+    occurred_at: toLocalInput(entry ? new Date(entry.occurred_at) : new Date()),
+    follow_up_date: entry?.follow_up_date ?? '',
+  })
+  const { register, control, handleSubmit, reset, setError, formState: { errors, dirtyFields } } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: {
-      kind: entry?.kind ?? 'Note',
-      description: entry?.description ?? '',
-      occurred_at: happened,
-      follow_up_date: entry?.follow_up_date ?? '',
-    },
+    defaultValues: start(),
   })
 
-  const submit = handleSubmit(({ kind, description, occurred_at, follow_up_date }) =>
+  const submit = handleSubmit(({ kind, description, occurred_at, follow_up_date }, event) => {
+    // A half-typed date has the same empty value as no date. Only the field itself knows the difference.
+    const due = (event?.target as HTMLFormElement).elements.namedItem('follow_up_date') as HTMLInputElement
+    if (due.validity.badInput) {
+      setError('follow_up_date', { message: 'Enter a date' }, { shouldFocus: true })
+      return
+    }
     onSave(
       {
         kind,
         description,
         follow_up_date: follow_up_date || null,
-        // The field has no seconds, so an untouched time is left alone to keep its place in the timeline
-        ...(occurred_at && occurred_at !== happened ? { occurred_at: new Date(occurred_at).toISOString() } : {}),
+        // An untouched time is left out. That means now for a new entry. An edited one keeps its seconds,
+        // which the field doesn't show, and so its place in the timeline.
+        ...(dirtyFields.occurred_at ? { occurred_at: new Date(occurred_at).toISOString() } : {}),
       },
-      { onSuccess: () => reset(), onError: (error) => showServerErrors(error, setError, Object.keys(schema.shape)) },
-    ),
-  )
+      { onSuccess: () => reset(start()), onError: (error) => showServerErrors(error, setError, Object.keys(schema.shape)) },
+    )
+  })
 
   return (
     <form
@@ -82,20 +89,8 @@ export function ActivityForm({ entry, saving, onSave, onCancel }: ActivityFormPr
       <div className="flex flex-wrap items-end gap-3">
         <Field label="When it happened" error={errors.occurred_at?.message}>
           {(field) => (
-            <Controller
-              control={control}
-              name="occurred_at"
-              render={({ field: { value, onChange } }) => (
-                <TextInput
-                  {...field}
-                  type="datetime-local"
-                  max="9999-12-31T23:59"
-                  className="num w-56! text-small"
-                  value={value || happened || toLocalInput(new Date())}
-                  onChange={onChange}
-                />
-              )}
-            />
+            // Left to the browser while someone types: setting its value between keys would lose the last one
+            <TextInput type="datetime-local" max="9999-12-31T23:59" className="num w-56! text-small" {...field} {...register('occurred_at')} />
           )}
         </Field>
         <Field label="Follow-up date" error={errors.follow_up_date?.message}>

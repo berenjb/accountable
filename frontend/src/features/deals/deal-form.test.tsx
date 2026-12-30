@@ -29,6 +29,8 @@ test('what is missing is said under each field, and nothing is sent', async () =
 test.each([
   ['Value', 'lots', 'Enter whole dollars, from 0 to 100,000,000'],
   ['Value', '9.99', 'Enter whole dollars, from 0 to 100,000,000'],
+  ['Value', '12,50', 'Enter whole dollars, from 0 to 100,000,000'],
+  ['Value', '1,2500', 'Enter whole dollars, from 0 to 100,000,000'],
   ['Value', '-5', 'Enter whole dollars, from 0 to 100,000,000'],
   ['Value', '100000001', 'Enter whole dollars, from 0 to 100,000,000'],
   ['Probability', '101', 'Enter a whole percent, from 0 to 100'],

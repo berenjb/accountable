@@ -25,7 +25,7 @@ const columns: Column<OrganizationRow>[] = [
 ]
 
 export function OrganizationsPage() {
-  const table = useTableState()
+  const table = useTableState(columns)
   const query = useQuery(listOrganizations(table.state))
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<OrganizationRow>()

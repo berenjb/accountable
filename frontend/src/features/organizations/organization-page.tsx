@@ -11,6 +11,7 @@ import { ContactForm } from '@/features/contacts/contact-form'
 import { StatusChip } from '@/features/contacts/status-chip'
 import { DealForm } from '@/features/deals/deal-form'
 import { RelatedDeals } from '@/features/deals/related-deals'
+import { isMissing } from '@/lib/api'
 import { getOrganization } from './api'
 import { DeleteOrganization } from './delete-organization'
 import { OrganizationForm } from './organization-form'
@@ -25,7 +26,8 @@ export function OrganizationPage() {
   const [open, setOpen] = useState<'edit' | 'delete' | 'contact' | 'deal'>()
   const close = () => setOpen(undefined)
 
-  if (error && !organization) return <RecordError error={error} onRetry={refetch} record="Organization" table={TABLE} />
+  // A deleted record can still be in the cache, so a 404 counts for more than what is there
+  if (error && (!organization || isMissing(error))) return <RecordError error={error} onRetry={refetch} record="Organization" table={TABLE} />
   if (!organization) return <RecordLoading title="Organization" />
 
   const details: Detail[] = [

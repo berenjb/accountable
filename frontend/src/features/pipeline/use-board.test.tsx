@@ -62,3 +62,28 @@ test('when a save fails, the card and the totals go back and a message says why'
   expect(await screen.findByText('New 1,2 Won open 2000')).toBeInTheDocument()
   expect(await screen.findByText("The deal wasn't moved. The board has changed.")).toBeInTheDocument()
 })
+
+test('a refresh that arrives late does not undo a newer move', async () => {
+  const late = held()
+  let refreshes = 0
+  const saved = applyMove(start, { id: 2, stage: 'Won', before_id: null }, isoDayFromToday())
+  fakeApi({
+    'GET /pipeline': () => (refreshes++ === 0 ? { body: start } : late.answer),
+    'POST /deals/1/move': () => ({ status: 422, body: { message: 'The board has changed.' } }),
+    'POST /deals/2/move': () => ({ body: saved }),
+  })
+  show(<Probe />)
+  await screen.findByText('New 1,2 Won open 2000')
+  act(() => {
+    move({ id: 1, stage: 'Won', before_id: null })
+    move({ id: 2, stage: 'Won', before_id: null })
+  })
+  expect(await screen.findByText('New 1 Won 2 open 1000')).toBeInTheDocument()
+  expect(refreshes).toBe(2)
+  // The refresh after the failed move was answered before the second move was saved
+  await act(async () => {
+    late.reply({ body: start })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  })
+  expect(screen.getByText('New 1 Won 2 open 1000')).toBeInTheDocument()
+})

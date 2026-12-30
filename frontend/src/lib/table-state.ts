@@ -14,12 +14,14 @@ export type TableState = {
 
 const START: TableState = { search: '', sort: 'name', dir: 'asc', page: 1, pageSize: 25, filter: '' }
 
-export function readTableState(params: URLSearchParams): TableState {
+type Sortable = readonly { id: string }[]
+
+export function readTableState(params: URLSearchParams, columns: Sortable): TableState {
   const page = Number(params.get('page'))
   const pageSize = Number(params.get('size'))
   return {
     search: params.get('search') ?? START.search,
-    sort: params.get('sort') ?? START.sort,
+    sort: columns.find(({ id }) => id === params.get('sort'))?.id ?? START.sort,
     dir: params.get('dir') === 'desc' ? 'desc' : 'asc',
     page: Number.isInteger(page) && page > 0 ? page : START.page,
     pageSize: PAGE_SIZES.includes(pageSize) ? pageSize : START.pageSize,
@@ -40,20 +42,20 @@ export function writeTableState(state: TableState): URLSearchParams {
 }
 
 /** A table's search, sort, page and filter, kept in the address. */
-export function useTableState() {
+export function useTableState(columns: Sortable) {
   const [params, setParams] = useSearchParams()
-  const state = useMemo(() => readTableState(params), [params])
+  const state = useMemo(() => readTableState(params, columns), [params, columns])
 
   const change = useCallback(
     (changes: Partial<TableState>) => {
       setParams(
         // Any change except turning the page starts again from page 1
-        (current) => writeTableState({ ...readTableState(current), page: 1, ...changes }),
+        (current) => writeTableState({ ...readTableState(current, columns), page: 1, ...changes }),
         // Typing a search shouldn't fill up the back button with every few letters
         { replace: 'search' in changes },
       )
     },
-    [setParams],
+    [setParams, columns],
   )
 
   const sortBy = useCallback(

@@ -5,9 +5,10 @@ import { add, expect, resetData, ROOT, startApp, test, testDatabase } from './he
 
 const REAL = join(ROOT, 'data', 'accountable.db')
 const database = testDatabase('persistence')
-const realData = () => (existsSync(REAL) ? readFileSync(REAL) : null)
+// New changes go to the -wal file first, and only later to the main one
+const realData = () => [REAL, `${REAL}-wal`].map((file) => (existsSync(file) ? readFileSync(file) : null))
 
-let before: Buffer | null
+let before: ReturnType<typeof realData>
 test.beforeAll(() => {
   before = realData()
 })

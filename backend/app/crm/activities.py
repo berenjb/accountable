@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import ColumnElement, Connection, and_, delete, insert, or_, select, update
 
 from app import clock
-from app.crm.fields import Complete, Description, Kind, Moment, OptionalDay, check_exists
+from app.crm.fields import Complete, Description, Kind, Moment, OptionalDay, RecordId, check_exists
 from app.crm.tables import AUTOMATIC_KINDS, activities, contacts, deals
 from app.db import Read, Write
 from app.errors import Missing, Rejected
@@ -114,16 +114,20 @@ def log_activity(conn: Write, body: NewActivity):
 
 
 @router.patch("/{id}", response_model=Entry)
-def change_activity(conn: Write, id: int, body: ActivityFields):
+def change_activity(conn: Write, id: RecordId, body: ActivityFields):
     entry = _get_logged(conn, id)
     changes = body.model_dump(exclude_unset=True)
-    if {**entry, **changes}["follow_up_date"] is None:
+    follow_up_date = changes.get("follow_up_date", entry["follow_up_date"])
+    if follow_up_date is None:
         changes["done"] = False
+    elif follow_up_date != entry["follow_up_date"]:
+        # A new date is something new to do, unless the same save says it is done
+        changes.setdefault("done", False)
     conn.execute(update(activities).where(activities.c.id == id).values(**changes, updated_at=clock.now()))
     return get(conn, id)
 
 
 @router.delete("/{id}", status_code=204)
-def delete_activity(conn: Write, id: int):
+def delete_activity(conn: Write, id: RecordId):
     _get_logged(conn, id)
     conn.execute(delete(activities).where(activities.c.id == id))

@@ -9,7 +9,7 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 
 from app import clock
 from app.crm.activities import Timeline, fetch_timeline
-from app.crm.fields import Complete, Name, OptionalText, Website
+from app.crm.fields import Complete, Name, OptionalText, RecordId, Website
 from app.crm.stages import is_late
 from app.crm.tables import OPEN_STAGES, activities, contacts, deals, organizations
 from app.db import Read, Write
@@ -124,25 +124,25 @@ def add_organization(conn: Write, body: NewOrganization):
 
 
 @router.get("/organizations/{id}", response_model=Organization)
-def read_organization(conn: Read, id: int):
+def read_organization(conn: Read, id: RecordId):
     return get(conn, id)
 
 
 @router.patch("/organizations/{id}", response_model=Organization)
-def change_organization(conn: Write, id: int, body: OrganizationFields):
+def change_organization(conn: Write, id: RecordId, body: OrganizationFields):
     changes = body.model_dump(exclude_unset=True)
     conn.execute(update(organizations).where(organizations.c.id == id).values(**changes, updated_at=clock.now()))
     return get(conn, id)
 
 
 @router.delete("/organizations/{id}", status_code=204)
-def delete_organization(conn: Write, id: int):
+def delete_organization(conn: Write, id: RecordId):
     if not conn.execute(delete(organizations).where(organizations.c.id == id)).rowcount:
         raise Missing("organization")
 
 
 @router.get("/organizations/{id}/delete-impact", response_model=OrganizationDeleteImpact)
-def organization_delete_impact(conn: Read, id: int):
+def organization_delete_impact(conn: Read, id: RecordId):
     organization = get(conn, id)
     on_its_deals = activities.join(deals, activities.c.deal_id == deals.c.id)
     return {
@@ -155,7 +155,7 @@ def organization_delete_impact(conn: Read, id: int):
 
 
 @router.get("/organizations/{id}/timeline", response_model=Timeline)
-def organization_timeline(conn: Read, id: int, before: str | None = None):
+def organization_timeline(conn: Read, id: RecordId, before: str | None = None):
     get(conn, id)
     its_deals = select(deals.c.id).where(deals.c.organization_id == id)
     its_contacts = select(contacts.c.id).where(contacts.c.organization_id == id)

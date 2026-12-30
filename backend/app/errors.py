@@ -31,6 +31,9 @@ def add_error_responses(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     def invalid(_request: Request, error: RequestValidationError):
+        if any(problem["loc"][0] == "path" for problem in error.errors()):
+            # An address such as /deals/abc, which can't belong to any record
+            return JSONResponse({"message": "This record doesn't exist"}, 404)
         fields = {}
         for problem in error.errors():
             # Our own checks have a plain message. Pydantic's built-in ones are too technical to show.

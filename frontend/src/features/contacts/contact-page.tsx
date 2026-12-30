@@ -6,6 +6,7 @@ import { Details, RecordActions, RecordLoading, type Detail } from '@/components
 import { RecordError } from '@/components/states'
 import { Timeline } from '@/features/activities/timeline'
 import { RelatedDeals } from '@/features/deals/related-deals'
+import { isMissing } from '@/lib/api'
 import { getContact } from './api'
 import { ContactForm } from './contact-form'
 import { DeleteContact } from './delete-contact'
@@ -20,7 +21,8 @@ export function ContactPage() {
   const [open, setOpen] = useState<'edit' | 'delete'>()
   const close = () => setOpen(undefined)
 
-  if (error && !contact) return <RecordError error={error} onRetry={refetch} record="Contact" table={TABLE} />
+  // A deleted record can still be in the cache, so a 404 counts for more than what is there
+  if (error && (!contact || isMissing(error))) return <RecordError error={error} onRetry={refetch} record="Contact" table={TABLE} />
   if (!contact) return <RecordLoading title="Contact" />
 
   const details: Detail[] = [

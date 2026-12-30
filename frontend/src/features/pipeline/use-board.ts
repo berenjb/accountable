@@ -21,7 +21,9 @@ export function useBoard() {
     scope: { id: 'board' },
     // A board fetched before the move was saved would undo it on the screen
     onMutate: () => queryClient.cancelQueries({ queryKey: KEY }),
-    onSuccess: (board) => {
+    onSuccess: async (board) => {
+      // A refresh can have started since, such as after a failed move, and this board is newer
+      await queryClient.cancelQueries({ queryKey: KEY })
       queryClient.setQueryData(KEY, board)
       void queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== KEY[0] })
     },

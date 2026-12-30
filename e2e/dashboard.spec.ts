@@ -1,6 +1,6 @@
 import { add, expect, money, resetData, test } from './helpers'
 
-type Deal = { stage: string; value: number; probability: number; close_date: string }
+type Deal = { id: number; stage: string; value: number; probability: number; close_date: string }
 
 /** Every deal, read from the table's own address, so the figures can be worked out again here. */
 async function allDeals(request: import('@playwright/test').APIRequestContext): Promise<Deal[]> {
@@ -41,15 +41,17 @@ test('winning a deal updates the figures and makes the contact a customer', asyn
   const acme = await add(request, 'organizations', { name: 'Acme' })
   const dana = await add(request, 'contacts', { name: 'Dana Zed', organization_id: acme.id })
   const deal = await add(request, 'deals', { name: 'Acme renewal', organization_id: acme.id, main_contact_id: dana.id, value: 1_000_000 })
-  const before = (await allDeals(request)).filter((other) => other.stage === 'Won' && other.close_date.startsWith(thisMonth()))
+  // Early in a month the sample data has no wins in it yet, so clear them to get the same result on any day
+  const wonNow = (await allDeals(request)).filter((other) => other.stage === 'Won' && other.close_date.startsWith(thisMonth()))
+  for (const { id } of wonNow) expect((await request.delete(`/api/deals/${id}`)).ok()).toBe(true)
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('group', { name: 'Stage' }).getByRole('button', { name: 'Won' }).click()
   await expect(page.getByText('Acme renewal moved to Won')).toBeVisible()
 
   await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click()
   const won = page.getByRole('group', { name: 'Won this month' })
-  await expect(won.locator('strong')).toHaveAttribute('title', money(sum(before) + 1_000_000))
-  await expect(won).toContainText(`${before.length + 1} deals`)
+  await expect(won.locator('strong')).toHaveAttribute('title', money(1_000_000))
+  await expect(won.getByText('1 deal', { exact: true })).toBeVisible()
   const recent = page.getByRole('region', { name: 'Recent activity' })
   await expect(recent).toContainText('Became a customer when Acme renewal was won')
   await recent.getByRole('link', { name: 'Dana Zed' }).click()

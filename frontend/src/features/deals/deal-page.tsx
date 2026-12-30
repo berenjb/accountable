@@ -5,6 +5,7 @@ import { Page, Panel } from '@/components/page'
 import { Details, RecordActions, RecordLoading, type Detail } from '@/components/record'
 import { RecordError } from '@/components/states'
 import { Timeline } from '@/features/activities/timeline'
+import { isMissing } from '@/lib/api'
 import { formatDay, formatMoney } from '@/lib/format'
 import { useSave } from '@/lib/queries'
 import { getDeal, saveDeal, type Deal } from './api'
@@ -22,7 +23,8 @@ export function DealPage() {
   const [open, setOpen] = useState<'edit' | 'delete'>()
   const close = () => setOpen(undefined)
 
-  if (error && !deal) return <RecordError error={error} onRetry={refetch} record="Deal" table={TABLE} />
+  // A deleted record can still be in the cache, so a 404 counts for more than what is there
+  if (error && (!deal || isMissing(error))) return <RecordError error={error} onRetry={refetch} record="Deal" table={TABLE} />
   if (!deal) return <RecordLoading title="Deal" />
 
   const figure = (text: string) => <span className="num text-section font-semibold">{text}</span>

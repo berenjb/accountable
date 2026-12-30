@@ -68,6 +68,13 @@ def test_a_missing_record_is_a_404(client, method, path, body):
     assert response.json()["message"].endswith("no longer exists")
 
 
+@pytest.mark.parametrize("path", ["/organizations/abc", "/contacts/NaN", "/deals/1.5", "/deals/abc/timeline", f"/deals/{10**20}", f"/deals/-{10**20}"])
+def test_an_address_that_is_no_record_is_a_404(client, path):
+    response = client.get(f"/api{path}")
+    assert response.status_code == 404
+    assert response.json() == {"message": "This record doesn't exist"}
+
+
 def test_a_rejected_request_has_a_message_for_each_field(client):
     response = client.post("/api/contacts", json={"name": "", "email": "nope", "status": "Friend"})
     assert response.status_code == 422

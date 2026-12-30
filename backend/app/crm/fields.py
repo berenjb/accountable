@@ -5,7 +5,7 @@ from datetime import date, datetime
 from typing import Annotated, Any
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 from pydantic_core import PydanticCustomError
 from sqlalchemy import Connection, Table, select
 
@@ -15,6 +15,7 @@ from app.errors import Rejected
 MAX_NAME = 200
 MAX_DESCRIPTION = 5_000
 MAX_VALUE = 100_000_000
+MAX_ID = 2**63 - 1  # The largest number the database can look up
 
 
 class Complete(BaseModel):
@@ -59,7 +60,8 @@ def _website(value: Any) -> str | None:
     text = _clean(value)
     if text is None:
         return None
-    if "://" not in text:
+    # Only at the start: an address can have another one inside it
+    if not re.match(r"[a-z][a-z0-9+.-]*://", text, re.IGNORECASE):
         text = f"https://{text}"
     try:
         parts = urlsplit(text)
@@ -143,6 +145,8 @@ Probability = Annotated[
 Day = Annotated[date, BeforeValidator(_required_day)]
 OptionalDay = Annotated[date | None, BeforeValidator(_day)]
 Moment = Annotated[datetime, BeforeValidator(_moment)]
+RecordId = Annotated[int, Field(ge=1, le=MAX_ID)]
+"""The id in an address."""
 OrganizationId = Annotated[int, _record("Choose an organization")]
 
 

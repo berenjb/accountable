@@ -70,6 +70,7 @@ def test_a_required_field_cannot_be_emptied(client, api):
 @pytest.mark.parametrize("typed, saved", [
     ("acme.com", "https://acme.com"), ("http://acme.com", "http://acme.com"), (" www.acme.com/a?b=c ", "https://www.acme.com/a?b=c"),
     ("acme.com:8080", "https://acme.com:8080"), ("", None),
+    ("acme.com/?u=http://x.com", "https://acme.com/?u=http://x.com"), ("HTTP://acme.com", "HTTP://acme.com"),
 ])
 def test_website(send, typed, saved):
     assert send("organizations", website=typed).json()["website"] == saved

@@ -9,7 +9,7 @@ from sqlalchemy import Connection
 from app import clock
 from app.crm import stages
 from app.crm.deals import Deal, rows, with_late
-from app.crm.fields import Stage
+from app.crm.fields import RecordId, Stage
 from app.crm.tables import OPEN_STAGES, STAGES, deals
 from app.db import Read, Write
 
@@ -62,7 +62,7 @@ def read_board(conn: Read):
 
 
 @router.post("/deals/{id}/move", response_model=Board)
-def move_deal(conn: Write, id: int, body: Move):
+def move_deal(conn: Write, id: RecordId, body: Move):
     """Moves a deal, and returns the whole board so the browser can replace its own figures."""
     today = clock.today()
     stages.update_deal(conn, id, {"stage": body.stage}, now=clock.now(), today=today, before_id=body.before_id)

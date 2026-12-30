@@ -1,7 +1,7 @@
 import { CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ApiError } from '@/lib/api'
+import { isMissing } from '@/lib/api'
 import { Button } from './button'
 import { Page } from './page'
 
@@ -48,7 +48,7 @@ export function RecordError({ error, onRetry, record, table }: {
   record: string
   table: { name: string; path: string }
 }) {
-  const missing = error instanceof ApiError && error.status === 404
+  const missing = isMissing(error)
   return (
     <Page title={missing ? `${record} not found` : record}>
       <div className="rounded-panel bg-panel px-4.5 py-3.5">

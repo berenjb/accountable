@@ -39,7 +39,7 @@ const columns: Column<Deal>[] = [
 ]
 
 export function DealsPage() {
-  const table = useTableState()
+  const table = useTableState(columns)
   const query = useQuery(listDeals(table.state))
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Deal>()

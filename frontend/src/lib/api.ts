@@ -9,6 +9,9 @@ export class ApiError extends Error {
   }
 }
 
+/** True when the record asked for doesn't exist, or no longer does. */
+export const isMissing = (error: Error | null) => error instanceof ApiError && error.status === 404
+
 const NO_ANSWER = "Accountable isn't responding. Check that it's still running."
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {

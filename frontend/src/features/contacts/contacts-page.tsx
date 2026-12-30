@@ -29,7 +29,7 @@ const columns: Column<ContactRow>[] = [
 ]
 
 export function ContactsPage() {
-  const table = useTableState()
+  const table = useTableState(columns)
   const query = useQuery(listContacts(table.state))
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<ContactRow>()

@@ -16,17 +16,19 @@ import { isOpen, STAGES, USUAL_PROBABILITY, type Stage } from './stages'
 const MAX_VALUE = 100_000_000
 const DAYS_TO_CLOSE = 30
 
-/** Checks a typed whole number. "$12,500" is fine for money. */
+const toNumber = (text: string) => Number(text.replaceAll(',', ''))
+
+/** Checks a typed whole number. "$12,500" is fine for money, but "12,50" isn't, as it may mean cents. */
 const wholeNumber = (missing: string, wrong: string, high: number) =>
   z
     .string()
-    .transform((text) => text.replace(/[$,%\s]/g, ''))
+    .transform((text) => text.replace(/[$%\s]/g, ''))
     .pipe(
       z
         .string()
         .min(1, missing)
-        .refine((text) => text === '' || (/^\d+$/.test(text) && Number(text) <= high), wrong)
-        .transform(Number),
+        .refine((text) => text === '' || (/^(\d+|\d{1,3}(,\d{3})+)$/.test(text) && toNumber(text) <= high), wrong)
+        .transform(toNumber),
     )
 
 const schema = z.object({

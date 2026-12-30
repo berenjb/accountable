@@ -11,7 +11,7 @@ from app import clock
 from app.crm import stages
 from app.crm.activities import Timeline, fetch_timeline
 from app.crm.fields import (
-    Complete, Day, Name, OptionalDay, OrganizationId, Probability, Stage, Value, check_exists,
+    Complete, Day, Name, OptionalDay, OrganizationId, Probability, RecordId, Stage, Value, check_exists,
 )
 from app.crm.tables import STAGES, activities, contacts, deals, organizations
 from app.db import Read, Write
@@ -107,12 +107,12 @@ def add_deal(conn: Write, body: NewDeal):
 
 
 @router.get("/{id}", response_model=Deal)
-def read_deal(conn: Read, id: int):
+def read_deal(conn: Read, id: RecordId):
     return get(conn, id)
 
 
 @router.patch("/{id}", response_model=Deal)
-def change_deal(conn: Write, id: int, body: DealFields):
+def change_deal(conn: Write, id: RecordId, body: DealFields):
     changes = body.model_dump(exclude_unset=True)
     _check_links(conn, changes)
     stages.update_deal(conn, id, changes, now=clock.now(), today=clock.today())
@@ -120,18 +120,18 @@ def change_deal(conn: Write, id: int, body: DealFields):
 
 
 @router.delete("/{id}", status_code=204)
-def delete_deal(conn: Write, id: int):
+def delete_deal(conn: Write, id: RecordId):
     if not conn.execute(delete(deals).where(deals.c.id == id)).rowcount:
         raise Missing("deal")
 
 
 @router.get("/{id}/delete-impact", response_model=DealDeleteImpact)
-def deal_delete_impact(conn: Read, id: int):
+def deal_delete_impact(conn: Read, id: RecordId):
     get(conn, id)
     return {"activities": conn.scalar(select(func.count()).where(activities.c.deal_id == id))}
 
 
 @router.get("/{id}/timeline", response_model=Timeline)
-def deal_timeline(conn: Read, id: int, before: str | None = None):
+def deal_timeline(conn: Read, id: RecordId, before: str | None = None):
     get(conn, id)
     return fetch_timeline(conn, activities.c.deal_id == id, before)

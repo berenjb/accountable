@@ -31,6 +31,16 @@ def test_done_and_not_done_again(api):
     assert groups(api)["today"] == ["call back"]
 
 
+def test_a_new_date_reopens_a_finished_follow_up(api):
+    id = api.log("call back", contact_id=api.contact(), follow_up_date=days(0))
+    api.patch(f"/activities/{id}", done=True)
+    # The edit form always sends the date, so the same date is no change
+    assert api.patch(f"/activities/{id}", description="called", follow_up_date=days(0))["done"] is True
+    assert api.patch(f"/activities/{id}", follow_up_date=days(3))["done"] is False
+    assert groups(api)["next"] == ["called"]
+    assert api.patch(f"/activities/{id}", follow_up_date=days(4), done=True)["done"] is True
+
+
 def test_only_follow_ups_can_be_done(api):
     dana = api.contact()
     id = api.log(contact_id=dana, done=True)

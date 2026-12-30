@@ -9,7 +9,7 @@ from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from app import clock
 from app.crm.activities import Timeline, fetch_timeline
-from app.crm.fields import Complete, Email, Name, OptionalText, Status, check_exists
+from app.crm.fields import Complete, Email, Name, OptionalText, RecordId, Status, check_exists
 from app.crm.stages import customer_entry, is_late
 from app.crm.tables import STATUSES, activities, contacts, deals, organizations
 from app.db import Read, Write
@@ -128,12 +128,12 @@ def add_contact(conn: Write, body: NewContact):
 
 
 @router.get("/{id}", response_model=Contact)
-def read_contact(conn: Read, id: int):
+def read_contact(conn: Read, id: RecordId):
     return get(conn, id)
 
 
 @router.patch("/{id}", response_model=Contact)
-def change_contact(conn: Write, id: int, body: ContactFields):
+def change_contact(conn: Write, id: RecordId, body: ContactFields):
     before = get(conn, id)
     changes = body.model_dump(exclude_unset=True)
     check_exists(conn, organizations, changes, "organization_id", "organization")
@@ -145,13 +145,13 @@ def change_contact(conn: Write, id: int, body: ContactFields):
 
 
 @router.delete("/{id}", status_code=204)
-def delete_contact(conn: Write, id: int):
+def delete_contact(conn: Write, id: RecordId):
     if not conn.execute(delete(contacts).where(contacts.c.id == id)).rowcount:
         raise Missing("contact")
 
 
 @router.get("/{id}/delete-impact", response_model=ContactDeleteImpact)
-def contact_delete_impact(conn: Read, id: int):
+def contact_delete_impact(conn: Read, id: RecordId):
     return {
         "deals": len(get(conn, id)["deals"]),
         "activities": conn.scalar(select(func.count()).where(activities.c.contact_id == id)),
@@ -159,7 +159,7 @@ def contact_delete_impact(conn: Read, id: int):
 
 
 @router.get("/{id}/timeline", response_model=Timeline)
-def contact_timeline(conn: Read, id: int, before: str | None = None):
+def contact_timeline(conn: Read, id: RecordId, before: str | None = None):
     get(conn, id)
     their_deals = select(deals.c.id).where(deals.c.main_contact_id == id)
     return fetch_timeline(conn, (activities.c.contact_id == id) | activities.c.deal_id.in_(their_deals), before)

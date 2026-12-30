@@ -1,3 +1,5 @@
+from datetime import timedelta, timezone
+
 import pytest
 
 from conftest import NOW, days
@@ -39,7 +41,8 @@ def test_newest_first_by_when_it_happened(api):
     dana = api.contact()
     api.log("today", contact_id=dana)
     api.log("last week", contact_id=dana, occurred_at=f"{days(-7)}T09:00:00Z")
-    api.log("yesterday", contact_id=dana, occurred_at=f"{days(-1)}T23:30:00-05:00")
+    yesterday = (NOW - timedelta(days=1)).astimezone(timezone(timedelta(hours=-5)))
+    api.log("yesterday", contact_id=dana, occurred_at=yesterday.isoformat())
     api.log("also today", contact_id=dana)
     assert api.timeline("contacts", dana) == ["also today", "today", "yesterday", "last week"]
 
