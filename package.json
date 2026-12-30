@@ -1,0 +1,20 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "cd backend && uv run python -m app.crm.sample_data",
+    "test": "uv run pytest && npm test --workspace frontend && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}

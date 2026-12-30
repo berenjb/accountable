@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/instrument-serif/400.css';
+
+/* Every brand color, size and font. A dark mode can swap these values later. */
+@theme {
+  --color-*: initial;
+  --color-ink: #073b4c;
+  --color-muted: #4a707c;
+  --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-line: #e4ebed;
+  --color-hover: #f7f9fa;
+
+  --color-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+  --color-grey: #7f979f;
+
+  /* For small text, and for white text on a color */
+  --color-green-deep: #047e5e;
+  --color-marigold-deep: #8c6a26;
+  --color-coral-deep: #a35c47;
+  --color-cerulean-deep: #0f789b;
+  --color-raspberry-deep: #c63b5c;
+
+  /* For chips and columns with dark text on them */
+  --color-green-tint: #d2f8ee;
+  --color-marigold-tint: #fff4de;
+  --color-coral-tint: #feeae4;
+  --color-cerulean-tint: #d4eaf1;
+  --color-raspberry-tint: #fcdee5;
+  --color-grey-tint: #e1e8ea;
+
+  --color-green-hover: #05c793;
+  --color-raspberry-hover: #b23251;
+
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+
+  --text-*: initial;
+  --text-title: 28px;
+  --text-title--line-height: 1.2;
+  --text-column: 19px;
+  --text-column--line-height: 1.3;
+  --text-greeting: 20px;
+  --text-greeting--line-height: 1.2;
+  --text-figure: 24px;
+  --text-figure--line-height: 1.25;
+  --text-section: 16px;
+  --text-section--line-height: 1.3;
+  --text-body: 14px;
+  --text-body--line-height: 1.45;
+  --text-small: 13px;
+  --text-small--line-height: 1.4;
+  --text-label: 12px;
+  --text-label--line-height: 1.4;
+
+  --radius-*: initial;
+  --radius-panel: 12px;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --radius-chip: 6px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 8px 24px rgb(7 59 76 / 0.2);
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-body text-ink antialiased;
+  }
+  button:not(:disabled),
+  [role='menuitem'],
+  [role='option'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+  input[type='checkbox'] {
+    accent-color: var(--color-green-deep);
+    cursor: pointer;
+  }
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+}
+
+@layer components {
+  /* Digits all take the same width, so columns of numbers line up */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .link {
+    color: var(--color-cerulean-deep);
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #b9c8cd transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
