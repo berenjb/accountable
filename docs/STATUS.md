@@ -10,6 +10,8 @@ No code yet.
 
 - **Design, choice:** the owner picked mockup 2 with mockup 3's board colors. `2-compact.html` shows the combined design, and the Mockups section of `docs/spec.md` records the decision.
 
+- **Plan, build plan:** wrote `docs/plan.md` with the files, eight phases of work, the risks and the tests. Waiting for the owner's approval.
+
 ## Next
 
-- **Plan:** write the build plan from `docs/spec.md` and the chosen mockup.
+- **Build:** once the owner approves `docs/plan.md`, start with phase 1.
