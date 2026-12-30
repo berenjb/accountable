@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "seed": "cd backend && uv run python -m app.crm.sample_data",
-    "test": "uv run pytest && npm test --workspace frontend && playwright test"
+    "test": "uv run pytest && npm test --workspace frontend && playwright test --forbid-only"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

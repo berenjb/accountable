@@ -14,7 +14,7 @@ export function FollowUpList({ followUps: { overdue, today, next } }: { followUp
     return <EmptyState>No follow-ups due this week. Add one when you log an activity on a contact or deal.</EmptyState>
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       <Group label="Overdue" heading={<OverdueMark />} entries={overdue} empty="Nothing overdue." />
       <Group label="Today" heading={<TodayMark />} entries={today} empty="Nothing due today." />
       <Group label="Next 7 days" heading={<span className="text-label font-semibold">Next 7 days</span>} entries={next} empty="Nothing due in the next 7 days." />
@@ -27,7 +27,7 @@ function Group({ label, heading, entries, empty }: { label: string; heading: Rea
   const shown = all ? entries : entries.slice(0, SHOWN_AT_FIRST)
   return (
     <section aria-label={label}>
-      <h3 className="mb-0.5 flex items-center gap-2 rounded-control bg-page px-2.5 py-1">
+      <h3 className="flex items-center gap-2 rounded-control bg-page px-2.5 py-1.25">
         {heading}
         <span className="num text-label font-medium text-muted">{formatCount(entries.length)}</span>
       </h3>
@@ -43,7 +43,7 @@ function Group({ label, heading, entries, empty }: { label: string; heading: Rea
 function FollowUp({ entry }: { entry: Entry }) {
   const marking = useSave({ save: () => changeActivity(entry.id, { done: true }), message: 'Marked done' })
   return (
-    <li className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-control px-2.5 py-0.75 hover:bg-page">
+    <li className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-control px-2.5 py-1.25 hover:bg-page">
       <input
         type="checkbox"
         aria-label={`Mark done: ${entry.description}`}
@@ -53,7 +53,7 @@ function FollowUp({ entry }: { entry: Entry }) {
         onChange={() => marking.mutate(undefined)}
       />
       <span className="line-clamp-2 font-medium break-words">{entry.description}</span>
-      <span className="num row-span-2 text-label text-muted">{formatDay(entry.follow_up_date!)}</span>
+      <span className="num row-span-2 text-label font-medium text-muted">{formatDay(entry.follow_up_date!)}</span>
       <span className="truncate text-label"><RecordLink entry={entry} /></span>
     </li>
   )

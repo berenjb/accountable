@@ -52,7 +52,7 @@ function OpenTotals({ totals }: { totals: Totals }) {
       {figures.map(([label, figure]) => (
         <div key={label} className="flex items-baseline gap-1.5 whitespace-nowrap">
           <dt className="text-muted">{label}</dt>
-          <dd className="num font-semibold">{figure}</dd>
+          <dd className="num text-total font-semibold">{figure}</dd>
         </div>
       ))}
     </dl>
@@ -151,8 +151,8 @@ function LoadingColumns() {
     <div role="status" aria-label="Loading" className={COLUMNS}>
       {STAGES.map((stage) => (
         <div key={stage} className={`flex flex-col gap-1 overflow-hidden rounded-panel ${STAGE_LOOKS[stage].tint}`}>
-          <div className={`px-3 py-1 text-column leading-7 font-bold tracking-tight ${STAGE_LOOKS[stage].fill} ${STAGE_LOOKS[stage].on}`}>{stage}</div>
-          <div className="mt-12 flex flex-col gap-1 px-1.5">
+          <div className={`px-3 py-1.25 text-column leading-7 font-bold tracking-tight ${STAGE_LOOKS[stage].fill} ${STAGE_LOOKS[stage].on}`}>{stage}</div>
+          <div className="mt-11.75 flex flex-col gap-1 px-1.5">
             {Array.from({ length: 4 }, (_, index) => <Placeholder key={index} className="h-25 bg-panel/70" />)}
           </div>
         </div>

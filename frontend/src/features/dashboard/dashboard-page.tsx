@@ -32,18 +32,18 @@ export function DashboardPage() {
       ) : (
         <>
           {data ? <Figures data={data} /> : (
-            <section aria-label="Main figures" className="rounded-panel bg-panel px-4.5 py-3"><Placeholder className="h-13.5" /></section>
+            <section aria-label="Main figures" className="rounded-panel bg-panel px-4.5 py-3"><Placeholder className="h-[55.4px]" /></section>
           )}
           <Layout
             charts={data ? (
               <>
-                <h3 className="font-semibold">Revenue won</h3>
+                <h3 className="mt-1.5 font-semibold">Revenue won</h3>
                 <RevenueChart months={data.months} />
-                <h3 className="mt-1 font-semibold">Deals won</h3>
+                <h3 className="mt-1.5 font-semibold">Deals won</h3>
                 <DealsChart months={data.months} />
               </>
-            ) : <Placeholder className="h-95" />}
-            funnel={data ? <Funnel stages={data.funnel} /> : <Placeholder className="h-43.5" />}
+            ) : <Placeholder className="mt-1.5 h-[380.6px]" />}
+            funnel={data ? <Funnel stages={data.funnel} /> : <Placeholder className="mt-5 h-44.5" />}
             followUps={data ? <FollowUpList followUps={data.follow_ups} /> : <PlaceholderLines count={11} className="h-10" />}
             recent={data ? <RecentActivity entries={data.recent} /> : <PlaceholderLines count={10} className="h-11" />}
           />
@@ -58,9 +58,9 @@ function Layout({ charts, funnel, followUps, recent }: Record<'charts' | 'funnel
   return (
     <div className="grid flex-1 grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,1fr)] gap-3">
       <div className="flex min-w-0 flex-col gap-3">
-        <Panel title="Last 12 months">{charts}</Panel>
-        <Panel title="Sales funnel" className="flex-1">
-          <p className="mb-2 text-label font-medium text-muted">Value that reached each stage, open or won in the last 12 months</p>
+        <Panel tight title="Last 12 months">{charts}</Panel>
+        <Panel tight title="Sales funnel" className="flex-1">
+          <p className="text-label font-medium text-muted">Value that reached each stage, open or won in the last 12 months</p>
           {funnel}
         </Panel>
       </div>

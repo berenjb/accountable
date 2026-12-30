@@ -19,7 +19,7 @@ export function BoardColumn({ stage, deals, totals, onAdd }: BoardColumnProps) {
 
   return (
     <section ref={setNodeRef} aria-label={stage} className={`flex min-h-0 flex-col overflow-hidden rounded-panel ${tint}`}>
-      <div className={`flex items-center justify-between py-1 pr-1.5 pl-3 ${fill} ${on}`}>
+      <div className={`flex items-center justify-between py-1.25 pr-1.5 pl-3 ${fill} ${on}`}>
         <h2 className="text-column font-bold tracking-tight">{stage}</h2>
         <IconButton label={`Add a deal in ${stage}`} onClick={() => onAdd(stage)}><Plus /></IconButton>
       </div>
@@ -35,10 +35,10 @@ export function BoardColumn({ stage, deals, totals, onAdd }: BoardColumnProps) {
 
 function ColumnTotals({ totals }: { totals: Totals }) {
   return (
-    <div className="px-3 pt-1.5 pb-1.5 text-label">
+    <div className="px-3 pt-1.5 pb-1.75 text-label">
       <p className="flex justify-between gap-1">
         <span>{plural(totals.count, 'deal')}</span>
-        <b className="num text-body leading-snug font-semibold">{formatMoney(totals.value)}</b>
+        <b className="num text-body font-semibold">{formatMoney(totals.value)}</b>
       </p>
       <p className="flex justify-between gap-1">
         <span>Expected</span>

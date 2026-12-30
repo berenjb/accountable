@@ -15,7 +15,7 @@ The MVP is built and waiting for the owner's try-out and final OK.
 | `npm run dev` | Starts Accountable |
 | `npm run seed` | Resets the data to the sample data. **Your own changes are lost** |
 | `npm run seed -- --large` | Loads the large data set for checking speed. Your own changes are lost here too |
-| `npm test` | Runs every test. Needs Google Chrome, takes about a minute and never touches your data |
+| `npm test` | Runs every unit and end-to-end test, and fails if any of them fail. Needs Google Chrome, takes about a minute and never touches your data |
 
 Your data is in one file, `data/accountable.db`. To keep a copy, stop the app and copy that file.
 
@@ -25,6 +25,7 @@ Your data is in one file, `data/accountable.db`. To keep a copy, stop the app an
 - **Build, all eight phases of `docs/plan.md`:** the dev command, the database and rules, the sample data, the API, the tables, the record pages, the pipeline and the dashboard.
 - **Tests:** 269 backend tests, 127 frontend tests and 44 end-to-end tests in Chrome.
 - **Speed:** with the large data set, every page, search, sort and page change took under 0.3 seconds. The board draws all of its cards within that time, so it doesn't need to load them as you scroll (concern 14 in the spec).
+- **Compared with the chosen mockup:** with the mockup's own data in the app, the text on the pipeline matches it to within 1px. The dashboard does too, apart from 1-3px in the row of figures, where the app keeps the four labels level.
 - **Checked in Chrome:** every section at 1280x800 and 1440x900, and the setup on a fresh copy of the repo.
 
 ## Decisions made while building

@@ -41,9 +41,9 @@ def test_the_amounts_and_the_mix():
     assert 380 <= len(log) <= 420
     assert Counter(row["kind"] for row in log)["Note"] > 40
     waiting = [row["follow_up_date"] - TODAY for row in log if row["follow_up_date"] and not row["done"]]
-    assert sum(due.days < 0 for due in waiting) >= 3
-    assert sum(due.days == 0 for due in waiting) >= 2
-    assert sum(0 < due.days <= 7 for due in waiting) >= 4
+    assert sum(due.days < 0 for due in waiting) == 3
+    assert sum(due.days == 0 for due in waiting) == 2
+    assert sum(0 < due.days <= 7 for due in waiting) == 5
 
 
 # The start and end of a month, a leap day and a new year are where dates go wrong

@@ -36,14 +36,14 @@ export function EntryTitle({ entry }: { entry: Entry }) {
 
 export const OverdueMark = ({ count }: { count?: number }) => (
   <span className="inline-flex items-center gap-1 text-label font-semibold whitespace-nowrap text-raspberry-deep">
-    <CircleAlert aria-hidden className="size-3.5" />
+    <CircleAlert aria-hidden className="size-3.25" />
     {count === undefined ? 'Overdue' : `${count} overdue`}
   </span>
 )
 
 export const TodayMark = ({ count }: { count?: number }) => (
   <span className="inline-flex items-center gap-1 text-label font-semibold whitespace-nowrap text-marigold-deep">
-    <Clock aria-hidden className="size-3.5" />
+    <Clock aria-hidden className="size-3.25" />
     {count === undefined ? 'Today' : `${count} today`}
   </span>
 )

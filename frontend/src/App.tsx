@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { Briefcase, Building2, LayoutDashboard, SquareKanban, Users } from 'lucide-react'
+import { BriefcaseBusiness, Building, Kanban, LayoutDashboard, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useLocation, type RouteObject } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -18,10 +18,10 @@ import { createQueryClient } from './lib/queries'
 
 const SECTIONS = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-  { name: 'Organizations', path: '/organizations', icon: Building2 },
-  { name: 'Contacts', path: '/contacts', icon: Users },
-  { name: 'Deals', path: '/deals', icon: Briefcase },
-  { name: 'Pipeline', path: '/pipeline', icon: SquareKanban },
+  { name: 'Organizations', path: '/organizations', icon: Building },
+  { name: 'Contacts', path: '/contacts', icon: UsersRound },
+  { name: 'Deals', path: '/deals', icon: BriefcaseBusiness },
+  { name: 'Pipeline', path: '/pipeline', icon: Kanban },
 ]
 
 export const routes: RouteObject[] = [
@@ -78,7 +78,7 @@ function Shell() {
 function Sidebar() {
   return (
     <aside className="sticky top-0 h-screen w-44 shrink-0 bg-panel px-2.5 py-4.5 max-[1280px]:w-14">
-      <p className="mb-4 h-6 px-2.5 text-section font-semibold tracking-tight">
+      <p className="px-2.5 pb-4.5 text-brand font-semibold tracking-tight max-[1280px]:h-10 max-[1280px]:pb-0">
         <span className="max-[1280px]:hidden">Accountable</span>
       </p>
       <nav aria-label="Sections" className="flex flex-col gap-0.5">
@@ -89,7 +89,7 @@ function Sidebar() {
             end={path === '/'}
             title={name}
             className={({ isActive }) =>
-              `flex h-9 items-center gap-2.5 rounded-control px-2.5 font-medium ${isActive ? 'bg-cerulean-tint font-semibold' : 'text-muted hover:bg-page'}`
+              `flex items-center gap-2.5 rounded-control px-2.5 py-1.75 font-medium ${isActive ? 'bg-cerulean-tint font-semibold' : 'text-muted hover:bg-page'}`
             }
           >
             <Icon aria-hidden className="size-4 shrink-0" />

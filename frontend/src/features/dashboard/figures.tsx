@@ -13,11 +13,11 @@ export function changeFrom(before: Month, now: Month): string {
 
 function Figure({ label, figure, exact, children }: { label: string; figure: string; exact?: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex min-w-0 flex-col gap-0.5">
+    <div role="group" aria-label={label} className="flex min-w-0 flex-col">
       <h2 className="text-label font-medium text-muted">{label}</h2>
-      <div className="flex items-center gap-3">
+      <div className="flex min-h-9.5 items-center gap-3">
         <strong title={exact} className="num text-figure font-semibold tracking-tighter">{figure}</strong>
-        <div className="flex min-h-8.5 flex-col justify-center text-label text-muted">{children}</div>
+        <div className="flex flex-col justify-center text-label leading-[1.35] text-muted">{children}</div>
       </div>
     </div>
   )

@@ -14,7 +14,7 @@ test('the change from last month', () => {
   expect(changeFrom(month(5), month(5))).toBe('Same as February')
 })
 
-test.each([[0, [0, 1, 2]], [1, [0, 1]], [6, [0, 2, 4, 6]], [7, [0, 5, 10]], [274_000, [0, 100_000, 200_000, 300_000]]])(
+test.each([[0, [0, 1, 2]], [1, [0, 1]], [6, [0, 2, 4, 6]], [7, [0, 2, 4, 6]], [274_000, [0, 100_000, 200_000]]])(
   'the axis for a highest value of %d',
   (highest, steps) => expect(axisSteps(highest)).toEqual(steps),
 )

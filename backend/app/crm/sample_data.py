@@ -113,21 +113,22 @@ CONTACT_ACTIVITIES = [
     ("Email", "Shared the guide to getting a team started."),
 ]
 
-# Days from today, then what was logged. The first ones are on deals, and those marked "contact" are on people.
+# Days from today, what it is on, then what was logged.
+# The 10 that are due within 7 days let the dashboard fit on one 1440x900 screen, as in the mockup.
 FOLLOW_UPS = [
     (-11, "deal", "Email", "Chase the signed order form"),
     (-6, "deal", "Call", "Ask about the new start date"),
     (-4, "deal", "Email", "Send the security questionnaire"),
-    (-1, "contact", "Note", "Introduce them to the support team"),
     (0, "deal", "Call", "Call back about the contract terms"),
     (0, "contact", "Email", "Send possible demo dates"),
-    (0, "deal", "Note", "Check that finance has the quote"),
     (1, "deal", "Call", "Walk through the proposal"),
     (2, "deal", "Email", "Confirm the number of seats"),
     (4, "contact", "Call", "Share two customer references"),
     (5, "deal", "Note", "Check that legal has signed"),
     (7, "contact", "Email", "Book a demo for next month"),
+    (10, "contact", "Note", "Introduce them to the support team"),
     (12, "deal", "Call", "Ask how the trial is going"),
+    (15, "deal", "Note", "Check that finance has the quote"),
     (18, "contact", "Note", "Send the new price list"),
     (26, "deal", "Email", "Plan the review meeting"),
 ]
