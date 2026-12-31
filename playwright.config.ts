@@ -8,7 +8,8 @@ export default defineConfig({
   testDir: 'e2e',
   workers: 1,
   timeout: 30_000,
-  reporter: 'list',
+  // GitHub keeps the HTML report of a failed run
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     channel: 'chrome',

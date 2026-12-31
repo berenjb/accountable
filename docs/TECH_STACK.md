@@ -46,6 +46,8 @@ Three hooks run automatically:
 
 `.claude/settings.json` turns on the last two.
 
+GitHub Actions runs the same checks on every push to any branch, in `.github/workflows/ci.yml`. It looks for secrets first, then runs `npm run check`. When the end-to-end tests fail, the run's page has the Playwright report to download.
+
 Two packages need explaining:
 
 - `typescript` at the repo root is TypeScript 6, for ESLint only, because typescript-eslint doesn't support version 7 yet. The frontend has its own TypeScript 7, so check types with `npm run check:tsc` and not with `npx tsc` at the root.

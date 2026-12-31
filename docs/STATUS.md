@@ -35,6 +35,7 @@ Your data is in the `data/` folder. To keep a copy, stop the app and copy the wh
 - **Docs reorganized for future changes:** `docs/spec.md` now describes the whole product as it is today, and each change has its own folder in `docs/changes/`.
 - **One command for every check:** `npm run check`. `docs/TECH_STACK.md` lists the tools. Everything they found is fixed, with no rule turned off. One finding was a real bug: letters typed into a search box just after a search was sent could be lost.
 - **Hooks:** lefthook checks each commit, and Claude Code runs the quick checks after each turn and can't edit `.env`. `docs/TECH_STACK.md` describes them. In a copy of the repo from before they were added, run `npm install`, then `npx lefthook install`.
+- **CI:** GitHub runs `npm run check` on every push to any branch (`.github/workflows/ci.yml`).
 
 ## Decisions made while building
 
