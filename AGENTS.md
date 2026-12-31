@@ -34,4 +34,8 @@ Hooks run some of this for you. Don't bypass them:
 - When Claude Code finishes a turn, `npm run check:quick` runs, and a failure is sent back once to fix
 - Claude Code can't edit `.env`. Tell the owner what to change in it
 
+Tests must pass on any date, in any time zone and with any sample data, because the sample data is dated from today. Don't rely on today's counts, on singular or plural words, or on the size of a card.
+
+When you fix a bug or a review finding, look for the same mistake in similar places and with similar input, and fix those too.
+
 Fix every failure at its cause. Don't skip or delete a test, and don't turn off, loosen or work around a rule to get a pass. If a rule doesn't suit the project, ask the owner first.

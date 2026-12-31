@@ -84,6 +84,12 @@ From a fourth review, also on Dec 31, 2026. Both are fixed and have tests:
 | A half-typed follow-up date is saved as no follow-up, with no warning. Editing an activity can remove its follow-up the same way | Important | Fixed |
 | A deal's value typed with a comma for cents, such as `12,50`, is saved as $1,250 | Nit | Fixed |
 
+From the review of `dark-mode` against `main`, on Jan 1, 2027:
+
+| Finding | Level | Status |
+|---|---|---|
+| In dark mode, a card being dragged on the board has no visible edge over other cards, because both are black | Nit | Open |
+
 ## Not proven
 
 - `npm run dev` on Windows and Linux. It was written to work there, but has only been run on a Mac. The same goes for `npm run check`.
