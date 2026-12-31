@@ -31,7 +31,8 @@ One salesperson at a small B2B software company, every day, on a laptop or deskt
 
 - Sign-in, user accounts, several users, or a record of who did what.
 - Access from any computer other than the one it runs on.
-- Dark mode, or a layout for phones.
+- A layout for phones.
+- Following the device's own dark mode setting. Dark mode is chosen in the app.
 - AI features.
 - Email, calendar or phone integrations.
 - Currencies other than US dollars.
@@ -71,6 +72,8 @@ Choices that aren't obvious, with their reasons. The rest of the spec refers to 
 14. **The board draws all of its cards at once.** With the large data set that's several hundred cards, and it still takes under a second, so columns don't load their cards as you scroll.
 15. **A click outside a dialog doesn't close it,** so nothing typed is lost by accident.
 16. **A finished follow-up that gets a new date is no longer done,** so it returns to the dashboard. A new date is something new to do.
+17. **The choice of light or dark mode is kept in the browser,** and not in the database. The page can then open in the right mode straight away, with no flash of the other one. A different browser starts in light mode, and `npm run seed` doesn't change the choice.
+18. **In dark mode, menus are Midnight.** The brand's dark panels are black, and a shadow can't be seen on black, so a black menu over a black panel would have no visible edge. Dialogs stay black, because the page behind them is covered with see-through Midnight.
 
 ## Requirements
 
@@ -174,6 +177,12 @@ The open stages are New, Qualified, Proposal and Negotiation. Won and Lost are t
 ### Screens
 
 **App shell.** A sidebar with the Accountable wordmark and links to the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. The current section is highlighted. Each page has a header with its title and its main action (such as "Add contact"). The browser tab reads "Contacts - Accountable" and so on. An address that doesn't exist shows "Page not found", with a link to the dashboard.
+
+**Light and dark mode.** The app starts in light mode. A button at the bottom of the sidebar, on every page, switches the mode.
+
+- The button names the mode it switches to: a moon icon and "Dark mode" in light mode, a sun icon and "Light mode" in dark mode. When the sidebar is folded, only the icon shows, and the name is still there for screen readers and on hover.
+- The whole app changes at once, without reloading: every page, chart, menu, dialog and message, and the browser's own parts such as scrollbars and date pickers. Anything half-typed stays.
+- The choice is remembered after a refresh or a restart (decision 17). The page opens in the chosen mode, with no flash of the other one.
 
 **Dashboard** (`/`). The landing page: how sales are going at a glance. All figures come from the data, and "last 12 months" means this month and the 11 before it. The header has a greeting that fits the time of day, and an "Add deal" button.
 
@@ -393,7 +402,7 @@ These are mature, widely used libraries:
 | Styling, with the brand's colors and sizes as CSS variables | Tailwind CSS |
 | Fonts | Fontsource |
 
-The brand's colors and sizes are named variables in one file, `frontend/src/styles/theme.css`, so dark mode can later be added by swapping their values.
+The brand's colors and sizes are named variables in one file, `frontend/src/styles/theme.css`. Dark mode swaps their values in that same file, so no component has colors of its own for dark mode.
 
 ### Look
 
@@ -414,7 +423,7 @@ The look came from three mockups in `docs/mockups/`. The owner chose number 2 (`
 - **JetBrains Mono** for money, counts, percentages and dates in tables and figures, using its fixed-width digits so columns of numbers line up.
 - **Instrument Serif** for one accent only: the dashboard's short greeting line, such as "Good morning. Here's where sales stand."
 
-**Colors**
+**Colors in light mode**
 
 | Name | Hex | Used for |
 |---|---|---|
@@ -450,6 +459,48 @@ The look came from three mockups in `docs/mockups/`. The owner chose number 2 (`
 | Raspberry | `#FCDEE5` |
 | Lost grey | `#E1E8EA` |
 
+**Colors in dark mode**
+
+The brand colors keep their values, and so do the text colors on them. This covers the main and Delete buttons, the Late mark, the board's column headers, the bars in the charts and the focus ring. The rest change.
+
+The white and Midnight text on a brand color have color names of their own in `theme.css`, separate from white panels and Midnight main text. That way they stay the same when panels turn black and the main text turns Sea Mist.
+
+| Used for | Light mode | Dark mode |
+|---|---|---|
+| Main text and headings | Midnight | Sea Mist `#CDD8DB` |
+| Secondary text and labels | Muted ink | `#93ADB6`. 8.9:1 on black |
+| Page background, input fields on panels, and the fill of a row under the pointer | Page | `#04232E` |
+| Panels, cards and dialogs | White | Black `#000000` |
+| Menus and the lists of select boxes and pickers (decision 18) | White | Midnight `#073B4C` |
+| A board card under the pointer | `#F7F9FA` | `#0B1A20` |
+| Grid lines in charts | `#E4EBED` | `#1B3640` |
+| Tooltips and save messages | Midnight, with white text | Sea Mist, with Midnight text |
+| Icons in save messages | Sea Green for success, Marigold for an error | Deep Sea Green for success, deep Marigold for an error |
+| The cover over the page behind a dialog | Midnight at 40% | Midnight at 70% |
+
+Small colored text, links and the revenue line use lighter versions of the brand colors in place of the deeper ones. Each reaches at least 4.5:1 on the page background, on panels and on menus.
+
+| Color | Lighter version |
+|---|---|
+| Sea Green | `#5FE6C2` |
+| Marigold | `#FFD47F` |
+| Coral | `#FAAE96` |
+| Cerulean | `#5BBEDD` |
+| Raspberry | `#F68CA3` |
+
+Chips, board columns and quiet buttons use dark tints with Sea Mist text on them, to the same contrast as the light ones (above 9:1, and above 7:1 on the grey):
+
+| Color | Dark tint |
+|---|---|
+| Sea Green | `#003829` |
+| Marigold | `#402D00` |
+| Coral | `#53200E` |
+| Cerulean | `#00344C` |
+| Raspberry | `#5A0F2A` |
+| Lost grey | `#2F4148` |
+
+The rest of this section gives the light mode colors. In dark mode, each is replaced as these tables say.
+
 **Contact statuses** are shown as chips with their name always written on them:
 
 | Status | Chip |
@@ -468,9 +519,9 @@ The look came from three mockups in `docs/mockups/`. The owner chose number 2 (`
 
 **Layout**
 
-- **Sidebar:** white, 176px wide. The current section has a Cerulean tint behind it. The layout is designed for screens from 1280px wide. Below that, the sidebar folds into icons.
+- **Sidebar:** white, 176px wide. The current section has a Cerulean tint behind it. The layout is designed for screens from 1280px wide. Below that, the sidebar folds into icons. The button for light and dark mode is at the bottom.
 - **Dashboard:** the four figures share one panel. Below are three columns: the charts and funnel, the follow-ups, and recent activity. The line chart sits above the bar chart and they share one month axis.
-- **Board:** each column has a header filled with its stage color, over a column in that color's light tint, with compact white cards. Column names are white on Cerulean and deep Raspberry, and Midnight on the rest. The figures below them are Midnight on the tint.
+- **Board:** each column has a header filled with its stage color, over a column in that color's light tint, with compact white cards. Column names are white on Cerulean and deep Raspberry, and Midnight on the rest, in both modes. The figures below them are Midnight on the tint.
 
 **Surfaces and shapes**
 
@@ -528,9 +579,9 @@ The look came from three mockups in `docs/mockups/`. The owner chose number 2 (`
   - the stage, status and Late marks
   - keeping the table's state in the address
   - the board's totals and order after a move, and after a failed save
-  - the contrast of the colors in `theme.css`
+  - the contrast of the colors in `theme.css`, in both modes
 - **Playwright Test (end to end),** in `e2e/`:
   - Runs in the installed Chrome. Starts its own backend and frontend on other ports, with its own database.
-  - Covers what a salesperson does: adding, searching, sorting, editing and deleting in each table; the delete dialogs; dragging on the board and the totals changing; timelines; follow-ups on the dashboard; a won deal making its contact a customer; and changes surviving a refresh and a restart. It also covers the reset, and using the app offline.
+  - Covers what a salesperson does: adding, searching, sorting, editing and deleting in each table; the delete dialogs; dragging on the board and the totals changing; timelines; follow-ups on the dashboard; a won deal making its contact a customer; and changes surviving a refresh and a restart. It also covers switching to dark mode and finding it still on after a reload, the reset, and using the app offline.
   - The speed test loads the large data set and times each page, search and sort.
   - Every test fails if the browser's console shows an error.
