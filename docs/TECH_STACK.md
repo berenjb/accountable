@@ -38,6 +38,14 @@ The checks use:
 
 ESLint and ruff both limit a function's cyclomatic complexity to 15. The settings are in `eslint.config.js`, `.prettierrc.json`, `pyproject.toml`, `frontend/vite.config.ts` and `scripts/gitleaks.mjs`.
 
+Three hooks run automatically:
+
+1. lefthook's pre-commit hook, in `lefthook.yml`, formats the staged files, then runs lint, types and gitleaks. It skips the tests to stay quick. `npm install` sets it up
+2. Claude Code's `Stop` hook, `.claude/hooks/check-on-stop.mjs`, runs `npm run check:quick` at the end of each turn. It sends a failure back once, then lets Claude stop. It waits while subagents or workflows are still working
+3. Claude Code's `PreToolUse` hook, `.claude/hooks/protect-env.mjs`, blocks edits to `.env`. For shell commands it's a safety net and not a guarantee, because a script can write to the file without the command naming it
+
+`.claude/settings.json` turns on the last two.
+
 Two packages need explaining:
 
 - `typescript` at the repo root is TypeScript 6, for ESLint only, because typescript-eslint doesn't support version 7 yet. The frontend has its own TypeScript 7, so check types with `npm run check:tsc` and not with `npx tsc` at the root.

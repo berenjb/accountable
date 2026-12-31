@@ -1,0 +1,32 @@
+# Runs on every commit, without the tests so that it stays quick. npm run check runs everything.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            run: npx prettier --write --ignore-unknown -- {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: 'backend/*.py'
+            run: uv run ruff format -- {staged_files}
+            stage_fixed: true
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: '*.{ts,tsx,js,mjs}'
+            run: npx eslint --max-warnings 0 --no-warn-ignored -- {staged_files}
+          - name: ruff
+            glob: 'backend/*.py'
+            run: uv run ruff check -- {staged_files}
+          # Types and secrets have no glob, because deleting a file can break the types of another
+          - name: tsc
+            run: npm run --silent check:tsc
+          - name: ty
+            run: npm run --silent check:ty
+          - name: gitleaks
+            run: node scripts/gitleaks.mjs --staged

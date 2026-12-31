@@ -7,7 +7,7 @@ course/
 community_contributions/
 
 # Settings that tools write themselves
-.claude/
+.claude/settings*.json
 .mcp.json
 
 # npm writes this
