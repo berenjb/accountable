@@ -38,17 +38,25 @@ def on_board(today: date) -> ColumnElement[bool]:
 
 def stage_change_entry(deal_id: int, from_stage: str, to_stage: str, now: datetime) -> dict:
     return {
-        "kind": "Stage change", "deal_id": deal_id, "from_stage": from_stage, "to_stage": to_stage,
+        "kind": "Stage change",
+        "deal_id": deal_id,
+        "from_stage": from_stage,
+        "to_stage": to_stage,
         "description": f"Moved from {from_stage} to {to_stage}",
-        "occurred_at": now, "created_at": now, "updated_at": now,
+        "occurred_at": now,
+        "created_at": now,
+        "updated_at": now,
     }
 
 
 def customer_entry(contact_id: int, now: datetime, won_deal: str | None = None) -> dict:
     return {
-        "kind": "Became a customer", "contact_id": contact_id,
+        "kind": "Became a customer",
+        "contact_id": contact_id,
         "description": f"Became a customer when {won_deal} was won" if won_deal else "Became a customer",
-        "occurred_at": now, "created_at": now, "updated_at": now,
+        "occurred_at": now,
+        "created_at": now,
+        "updated_at": now,
     }
 
 
@@ -60,9 +68,8 @@ def add_deal(conn: Connection, values: dict, *, now: datetime, today: date) -> i
         "probability": _first(values.get("probability"), USUAL_PROBABILITY[stage]),
         "close_date": _first(values.get("close_date"), starting_close_date(stage, today)),
     }
-    deal_id = conn.execute(
-        insert(deals).values(**row, position=0, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    added = insert(deals).values(**row, position=0, created_at=now, updated_at=now)
+    deal_id = conn.execute(added.returning(deals.c.id)).scalar_one()
     _place(conn, deal_id, stage, TOP)
     if stage == "Won":
         _win(conn, row["main_contact_id"], row["name"], now)
@@ -98,6 +105,8 @@ def update_deal(
 
 
 def _win(conn: Connection, contact_id: int | None, deal_name: str, now: datetime) -> None:
+    if contact_id is None:
+        return
     status = conn.scalar(select(contacts.c.status).where(contacts.c.id == contact_id))
     if status is not None and status != "Customer":
         conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="Customer", updated_at=now))
@@ -122,9 +131,7 @@ def _place(conn: Connection, deal_id: int, stage: str, before_id: int | None | o
         raise Rejected("The board has changed since it was loaded. Try the move again.")
     before = {row.id: row.position for row in column}
     changed = [{"deal": id, "place": place} for place, id in enumerate(order) if before.get(id) != place]
-    conn.execute(
-        update(deals).where(deals.c.id == bindparam("deal")).values(position=bindparam("place")), changed
-    )
+    conn.execute(update(deals).where(deals.c.id == bindparam("deal")).values(position=bindparam("place")), changed)
 
 
 def _first(value, otherwise):

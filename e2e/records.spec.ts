@@ -4,10 +4,25 @@ let acme: { id: number }, dana: { id: number }, deal: { id: number }
 
 test.beforeAll(async ({ request }) => {
   resetData()
-  acme = await add(request, 'organizations', { name: 'Acme', website: 'acme.example', industry: 'Tools', notes: 'Line one\nLine two' })
-  dana = await add(request, 'contacts', { name: 'Dana Zed', email: 'dana@acme.example', job_title: 'Buyer', organization_id: acme.id })
+  acme = await add(request, 'organizations', {
+    name: 'Acme',
+    website: 'acme.example',
+    industry: 'Tools',
+    notes: 'Line one\nLine two',
+  })
+  dana = await add(request, 'contacts', {
+    name: 'Dana Zed',
+    email: 'dana@acme.example',
+    job_title: 'Buyer',
+    organization_id: acme.id,
+  })
   deal = await add(request, 'deals', {
-    name: 'Acme renewal', organization_id: acme.id, main_contact_id: dana.id, value: 2000, stage: 'Proposal', close_date: days(-3),
+    name: 'Acme renewal',
+    organization_id: acme.id,
+    main_contact_id: dana.id,
+    value: 2000,
+    stage: 'Proposal',
+    close_date: days(-3),
   })
   await add(request, 'activities', { kind: 'Call', description: 'Spoke to Dana', contact_id: dana.id })
   await add(request, 'activities', { kind: 'Note', description: 'About the renewal', deal_id: deal.id })
@@ -22,7 +37,8 @@ test('an organization shows its details, contacts, deals and one timeline', asyn
   await expect(page.getByRole('region', { name: 'Contacts' })).toContainText('Buyer')
   await expect(page.getByRole('region', { name: 'Deals' }).getByText('Late')).toBeVisible()
   await expect(page.getByRole('list', { name: 'Timeline entries' }).getByRole('listitem')).toContainText([
-    /Note on Acme renewal.*About the renewal/, /Call with Dana Zed.*Spoke to Dana/,
+    /Note on Acme renewal.*About the renewal/,
+    /Call with Dana Zed.*Spoke to Dana/,
   ])
   await page.getByRole('region', { name: 'Contacts' }).getByRole('link', { name: 'Dana Zed' }).click()
   await expect(page).toHaveURL(`/contacts/${dana.id}`)
@@ -30,7 +46,10 @@ test('an organization shows its details, contacts, deals and one timeline', asyn
 
 test('a contact shows their organization, deals and timeline', async ({ page }) => {
   await page.goto(`/contacts/${dana.id}`)
-  await expect(page.getByRole('link', { name: 'dana@acme.example' })).toHaveAttribute('href', 'mailto:dana@acme.example')
+  await expect(page.getByRole('link', { name: 'dana@acme.example' })).toHaveAttribute(
+    'href',
+    'mailto:dana@acme.example',
+  )
   await expect(page.getByRole('list', { name: 'Timeline entries' }).getByRole('listitem')).toHaveCount(2)
   await page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: 'Acme renewal' }).click()
   await expect(page).toHaveURL(`/deals/${deal.id}`)

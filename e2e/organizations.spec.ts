@@ -39,7 +39,12 @@ test('add, find, edit and delete an organization', async ({ page }) => {
 test('deleting does to linked records what the dialog says', async ({ page, request }) => {
   const { id } = await add(request, 'organizations', { name: 'Acme' })
   const dana = await add(request, 'contacts', { name: 'Zz Dana', organization_id: id })
-  const deal = await add(request, 'deals', { name: 'Zz renewal', organization_id: id, value: 100, main_contact_id: dana.id })
+  const deal = await add(request, 'deals', {
+    name: 'Zz renewal',
+    organization_id: id,
+    value: 100,
+    main_contact_id: dana.id,
+  })
   await add(request, 'activities', { kind: 'Note', description: 'One', deal_id: deal.id })
   await add(request, 'activities', { kind: 'Note', description: 'Two', deal_id: deal.id })
   await add(request, 'activities', { kind: 'Note', description: 'On Dana', contact_id: dana.id })
@@ -47,7 +52,9 @@ test('deleting does to linked records what the dialog says', async ({ page, requ
 
   await chooseFromRowMenu(page, 'Acme', 'Delete')
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('This also deletes its 1 deal and its 2 activities. Its 1 contact is kept, with no organization.')
+  await expect(dialog).toContainText(
+    'This also deletes its 1 deal and its 2 activities. Its 1 contact is kept, with no organization.',
+  )
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByRole('link', { name: 'Acme' })).toBeVisible()
 
@@ -68,7 +75,9 @@ test('sorting, pages and page sizes stay in the address', async ({ page }) => {
   await expect(page.getByRole('columnheader', { name: 'Open value' })).toHaveAttribute('aria-sort', 'descending')
   await expect(page.locator('tbody[aria-busy=true]')).toHaveCount(0)
   await expect(async () => {
-    const values = (await page.locator('tbody tr td:nth-child(6)').allTextContents()).map((text) => Number(text.replace(/\D/g, '')))
+    const values = (await page.locator('tbody tr td:nth-child(6)').allTextContents()).map((text) =>
+      Number(text.replace(/\D/g, '')),
+    )
     expect(values).toHaveLength(25)
     expect(values).toEqual([...values].sort((a, b) => b - a))
   }).toPass()

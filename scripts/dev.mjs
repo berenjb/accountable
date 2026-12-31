@@ -51,7 +51,8 @@ function installPackages() {
   if (!existsSync(installed) || statSync(installed).mtimeMs < statSync(wanted).mtimeMs) {
     console.log('Installing packages. This can take a minute the first time.')
     // npm is a script on Windows, so it is run through Node, the same way on every system
-    if (process.env.npm_execpath) run(process.execPath, [process.env.npm_execpath, 'install', '--no-audit', '--no-fund'])
+    if (process.env.npm_execpath)
+      run(process.execPath, [process.env.npm_execpath, 'install', '--no-audit', '--no-fund'])
     else run('npm', ['install', '--no-audit', '--no-fund'])
   }
   run('uv', ['sync', '--frozen', '--quiet'])
@@ -110,7 +111,9 @@ function openBrowser() {
     ? ['cmd', ['/c', 'start', '', address]]
     : [process.platform === 'darwin' ? 'open' : 'xdg-open', [address]]
   // The address is printed too, so failing to open a browser is no reason to stop
-  spawn(command, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
+  spawn(command, args, { stdio: 'ignore', detached: true })
+    .on('error', () => {})
+    .unref()
 }
 
 if (Number(process.versions.node.split('.')[0]) < 24) {

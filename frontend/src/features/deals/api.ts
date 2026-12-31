@@ -43,7 +43,8 @@ export const listDeals = (state: TableState) =>
     placeholderData: keepPreviousData,
   })
 
-export const getDeal = (id: number) => queryOptions({ queryKey: dealKey(id), queryFn: () => api.get<Deal>(`/deals/${id}`) })
+export const getDeal = (id: number) =>
+  queryOptions({ queryKey: dealKey(id), queryFn: () => api.get<Deal>(`/deals/${id}`) })
 
 export const saveDeal = (id: number | undefined, values: Partial<DealValues>) =>
   id === undefined ? api.post<Deal>('/deals', values) : api.patch<Deal>(`/deals/${id}`, values)

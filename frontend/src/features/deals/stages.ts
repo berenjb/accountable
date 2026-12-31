@@ -2,7 +2,12 @@ export const STAGES = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lo
 export type Stage = (typeof STAGES)[number]
 
 export const USUAL_PROBABILITY: Record<Stage, number> = {
-  New: 10, Qualified: 25, Proposal: 50, Negotiation: 75, Won: 100, Lost: 0,
+  New: 10,
+  Qualified: 25,
+  Proposal: 50,
+  Negotiation: 75,
+  Won: 100,
+  Lost: 0,
 }
 
 export const isOpen = (stage: Stage) => stage !== 'Won' && stage !== 'Lost'

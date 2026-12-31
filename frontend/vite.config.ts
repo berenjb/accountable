@@ -23,5 +23,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test-setup.ts',
     restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      reporter: 'text',
+      // Naming the files counts the ones that no test imports too
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/test-utils.tsx'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

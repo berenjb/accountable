@@ -53,11 +53,14 @@ def check_sort(api, kind, column, expected):
     assert names(api, kind, sort=column, dir="desc") == filled[::-1] + blanks
 
 
-@pytest.mark.parametrize("column, expected", [
-    ("name", ["alpha", "Beta", "blank", "Gamma"]),
-    ("industry", ["Beta", "alpha", "Gamma", "blank"]),
-    ("website", ["Gamma", "Beta", "alpha", "blank"]),
-])
+@pytest.mark.parametrize(
+    "column, expected",
+    [
+        ("name", ["alpha", "Beta", "blank", "Gamma"]),
+        ("industry", ["Beta", "alpha", "Gamma", "blank"]),
+        ("website", ["Gamma", "Beta", "alpha", "blank"]),
+    ],
+)
 def test_organizations_sort_by_text(api, column, expected):
     api.organization("Gamma", industry="zoo", website="a.example")
     api.organization("alpha", industry="Mining", website="c.example")
@@ -105,7 +108,9 @@ def test_deals_sort(api, column):
     first, second = api.organization("alpha"), api.organization("Beta")
     ann, bob = api.contact("ann"), api.contact("Bob")
     # By name, New would come after Lost
-    api.deal("b", organization_id=second, main_contact_id=bob, stage="Lost", value=20, probability=9, close_date=days(9))
+    api.deal(
+        "b", organization_id=second, main_contact_id=bob, stage="Lost", value=20, probability=9, close_date=days(9)
+    )
     api.deal("a", organization_id=first, main_contact_id=ann, stage="New", value=3, probability=1, close_date=days(-9))
     check_sort(api, "deals", column, ["a", "b"])
 

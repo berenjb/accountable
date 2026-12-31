@@ -20,44 +20,244 @@ from app.crm.tables import OPEN_STAGES, STAGES, activities, contacts, deals, org
 SEED = 20260101
 
 ORGANIZATIONS = {
-    "Logistics": ["Northwind Logistics", "Osterly Freight", "Tarrow Bay Shipping", "Kestrel Lane Couriers", "Millbrace Storage"],
-    "Food and drink": ["Harrowgate Foods", "Dunmere Dairy", "Saltmarsh Row Bakery", "Copperfinch Coffee", "Orlen Hill Orchards"],
-    "Healthcare": ["Juniper Lane Clinics", "Pellworth Dental Group", "Ashgrove Vale Care", "Thistledown Physio", "Corvane Diagnostics"],
-    "Manufacturing": ["Stonebeck Engineering", "Verrin Packaging", "Fenwick Tile Works", "Halloway Instruments", "Brindlecroft Furniture"],
-    "Professional services": ["Marlowe Hart Legal", "Tamsin & Reed Architects", "Quorn Abbey Accounting", "Lindenmoor Surveyors", "Pikestaff Recruitment"],
-    "Property": ["Ardent Row Properties", "Cobblewick Lettings", "Havenmoor Estates", "Greyfriar Gate Homes", "Tollbridge Facilities"],
-    "Education": ["Wexcombe Schools Trust", "Quillfeather Books", "Bellhurst Training", "Oakmantle Tutors", "Farrowdale College"],
-    "Hospitality": ["Brackenfield Hotels", "Larkspur Table Group", "Windlestone Inns", "Marram Coast Holidays", "Candlewick Events"],
+    "Logistics": [
+        "Northwind Logistics",
+        "Osterly Freight",
+        "Tarrow Bay Shipping",
+        "Kestrel Lane Couriers",
+        "Millbrace Storage",
+    ],
+    "Food and drink": [
+        "Harrowgate Foods",
+        "Dunmere Dairy",
+        "Saltmarsh Row Bakery",
+        "Copperfinch Coffee",
+        "Orlen Hill Orchards",
+    ],
+    "Healthcare": [
+        "Juniper Lane Clinics",
+        "Pellworth Dental Group",
+        "Ashgrove Vale Care",
+        "Thistledown Physio",
+        "Corvane Diagnostics",
+    ],
+    "Manufacturing": [
+        "Stonebeck Engineering",
+        "Verrin Packaging",
+        "Fenwick Tile Works",
+        "Halloway Instruments",
+        "Brindlecroft Furniture",
+    ],
+    "Professional services": [
+        "Marlowe Hart Legal",
+        "Tamsin & Reed Architects",
+        "Quorn Abbey Accounting",
+        "Lindenmoor Surveyors",
+        "Pikestaff Recruitment",
+    ],
+    "Property": [
+        "Ardent Row Properties",
+        "Cobblewick Lettings",
+        "Havenmoor Estates",
+        "Greyfriar Gate Homes",
+        "Tollbridge Facilities",
+    ],
+    "Education": [
+        "Wexcombe Schools Trust",
+        "Quillfeather Books",
+        "Bellhurst Training",
+        "Oakmantle Tutors",
+        "Farrowdale College",
+    ],
+    "Hospitality": [
+        "Brackenfield Hotels",
+        "Larkspur Table Group",
+        "Windlestone Inns",
+        "Marram Coast Holidays",
+        "Candlewick Events",
+    ],
 }
 # Joined together, these make the extra names in the large data set
-NAME_STARTS = "Ash Brack Cald Dun Elder Fen Garrow Hollin Ivers Kestr Lang Marl Nether Orms Pell Quarn Raven Stan Thorn Wend".split()
-NAME_ENDS = "beck combe croft dale ley mere moor stead wick worth".split()
+NAME_STARTS = [
+    "Ash",
+    "Brack",
+    "Cald",
+    "Dun",
+    "Elder",
+    "Fen",
+    "Garrow",
+    "Hollin",
+    "Ivers",
+    "Kestr",
+    "Lang",
+    "Marl",
+    "Nether",
+    "Orms",
+    "Pell",
+    "Quarn",
+    "Raven",
+    "Stan",
+    "Thorn",
+    "Wend",
+]
+NAME_ENDS = ["beck", "combe", "croft", "dale", "ley", "mere", "moor", "stead", "wick", "worth"]
 LINES_OF_BUSINESS = {
-    "Logistics": ["Freight", "Haulage"], "Food and drink": ["Foods", "Provisions"],
-    "Healthcare": ["Clinics", "Care"], "Manufacturing": ["Components", "Fabrication"],
-    "Professional services": ["Consulting", "Partners"], "Property": ["Estates", "Lettings"],
-    "Education": ["Learning", "Tutors"], "Hospitality": ["Hotels", "Catering"],
+    "Logistics": ["Freight", "Haulage"],
+    "Food and drink": ["Foods", "Provisions"],
+    "Healthcare": ["Clinics", "Care"],
+    "Manufacturing": ["Components", "Fabrication"],
+    "Professional services": ["Consulting", "Partners"],
+    "Property": ["Estates", "Lettings"],
+    "Education": ["Learning", "Tutors"],
+    "Hospitality": ["Hotels", "Catering"],
 }
 
-FIRST_NAMES = (
-    "Dana Priya Tom Hanna Nadia Grace Ben Luis Ingrid Elena Yusuf Marcus Callum Owen Sofia Amara Daniel Jonah Mei Arjun "
-    "Clara Felix Rosa Idris Naomi Viktor Leila Hugo Tessa Kofi Anya Rafael Maeve Samir Judith Pavel Imani Stefan Carmen Noel "
-    "Bridget Omar Freya Mateo Alice Desmond Lena Tariq Paula Edwin Sunita Gareth Helena Kwame Ines Rowan Miriam Joel Petra Adil"
-).split()
-LAST_NAMES = (
-    "Reyes Nair Achterberg Voss Rahman Oduya Sorrell Ferrante Solheim Petrova Demir Bell Marsh Pryce Lindqvist Cole Okafor Reed Tanaka Mehta "
-    "Whitlock Brandt Delgado Hassan Fairley Novak Karimi Laurent Goodwin Mensah Volkov Santos Gallagher Aziz Pemberton Horvat Njoroge Keller Ibarra Ashworth "
-    "Doyle Farouk Larsen Vega Thornton Blake Hoffmann Siddiqui Moreau Garland Iyer Vaughan Castell Boateng Duarte Finch Adler Quist Zeman Malik"
-).split()
+FIRST_NAMES = [
+    "Dana",
+    "Priya",
+    "Tom",
+    "Hanna",
+    "Nadia",
+    "Grace",
+    "Ben",
+    "Luis",
+    "Ingrid",
+    "Elena",
+    "Yusuf",
+    "Marcus",
+    "Callum",
+    "Owen",
+    "Sofia",
+    "Amara",
+    "Daniel",
+    "Jonah",
+    "Mei",
+    "Arjun",
+    "Clara",
+    "Felix",
+    "Rosa",
+    "Idris",
+    "Naomi",
+    "Viktor",
+    "Leila",
+    "Hugo",
+    "Tessa",
+    "Kofi",
+    "Anya",
+    "Rafael",
+    "Maeve",
+    "Samir",
+    "Judith",
+    "Pavel",
+    "Imani",
+    "Stefan",
+    "Carmen",
+    "Noel",
+    "Bridget",
+    "Omar",
+    "Freya",
+    "Mateo",
+    "Alice",
+    "Desmond",
+    "Lena",
+    "Tariq",
+    "Paula",
+    "Edwin",
+    "Sunita",
+    "Gareth",
+    "Helena",
+    "Kwame",
+    "Ines",
+    "Rowan",
+    "Miriam",
+    "Joel",
+    "Petra",
+    "Adil",
+]
+LAST_NAMES = [
+    "Reyes",
+    "Nair",
+    "Achterberg",
+    "Voss",
+    "Rahman",
+    "Oduya",
+    "Sorrell",
+    "Ferrante",
+    "Solheim",
+    "Petrova",
+    "Demir",
+    "Bell",
+    "Marsh",
+    "Pryce",
+    "Lindqvist",
+    "Cole",
+    "Okafor",
+    "Reed",
+    "Tanaka",
+    "Mehta",
+    "Whitlock",
+    "Brandt",
+    "Delgado",
+    "Hassan",
+    "Fairley",
+    "Novak",
+    "Karimi",
+    "Laurent",
+    "Goodwin",
+    "Mensah",
+    "Volkov",
+    "Santos",
+    "Gallagher",
+    "Aziz",
+    "Pemberton",
+    "Horvat",
+    "Njoroge",
+    "Keller",
+    "Ibarra",
+    "Ashworth",
+    "Doyle",
+    "Farouk",
+    "Larsen",
+    "Vega",
+    "Thornton",
+    "Blake",
+    "Hoffmann",
+    "Siddiqui",
+    "Moreau",
+    "Garland",
+    "Iyer",
+    "Vaughan",
+    "Castell",
+    "Boateng",
+    "Duarte",
+    "Finch",
+    "Adler",
+    "Quist",
+    "Zeman",
+    "Malik",
+]
 JOB_TITLES = [
-    "Operations Director", "Head of Finance", "Office Manager", "Managing Director", "IT Manager", "Head of Operations",
-    "Finance Manager", "Procurement Lead", "Customer Service Manager", "Chief Operating Officer", "Project Manager",
+    "Operations Director",
+    "Head of Finance",
+    "Office Manager",
+    "Managing Director",
+    "IT Manager",
+    "Head of Operations",
+    "Finance Manager",
+    "Procurement Lead",
+    "Customer Service Manager",
+    "Chief Operating Officer",
+    "Project Manager",
 ]
 
 # In the order an organization buys them: what the deal is for, and its lowest and highest value
 PRODUCTS = [
-    ("annual plan", 24_000, 118_000), ("onboarding", 6_000, 22_000), ("extra seats", 8_000, 46_000),
-    ("training package", 5_000, 16_000), ("renewal", 28_000, 120_000), ("reporting add-on", 7_000, 30_000),
+    ("annual plan", 24_000, 118_000),
+    ("onboarding", 6_000, 22_000),
+    ("extra seats", 8_000, 46_000),
+    ("training package", 5_000, 16_000),
+    ("renewal", 28_000, 120_000),
+    ("reporting add-on", 7_000, 30_000),
 ]
 
 # What gets written down about a deal while it is at each stage
@@ -133,8 +333,13 @@ FOLLOW_UPS = [
     (26, "deal", "Email", "Plan the review meeting"),
 ]
 FINISHED_FOLLOW_UPS = [
-    "Send the meeting notes", "Call to confirm the demo time", "Send the revised quote", "Check they received the contract",
-    "Ask who else should be on the call", "Send the data import template", "Arrange a call with their IT team",
+    "Send the meeting notes",
+    "Call to confirm the demo time",
+    "Send the revised quote",
+    "Check they received the contract",
+    "Ask who else should be on the call",
+    "Send the data import template",
+    "Arrange a call with their IT team",
 ]
 
 
@@ -152,7 +357,12 @@ class Size:
 
 SAMPLE = Size(40, 120, 400, {"New": 9, "Qualified": 9, "Proposal": 8, "Negotiation": 6}, won=42, lost=16)
 LARGE = Size(
-    2_000, 5_000, 20_000, {"New": 220, "Qualified": 220, "Proposal": 200, "Negotiation": 160}, won=850, lost=350,
+    2_000,
+    5_000,
+    20_000,
+    {"New": 220, "Qualified": 220, "Proposal": 200, "Negotiation": 160},
+    won=850,
+    lost=350,
     follow_ups=8,
 )
 
@@ -242,19 +452,30 @@ def _organizations(random: Random, size: Size, created: datetime) -> list[dict]:
     if size.organizations > len(names):
         extra = [
             (f"{start}{end} {line}", industry)
-            for start in NAME_STARTS for end in NAME_ENDS
-            for industry, lines in LINES_OF_BUSINESS.items() for line in lines
+            for start in NAME_STARTS
+            for end in NAME_ENDS
+            for industry, lines in LINES_OF_BUSINESS.items()
+            for line in lines
         ]
         names += random.sample(extra, size.organizations - len(names))
     notes = [
-        None, None, None, "Prefers to pay by invoice, 30 days.", "Runs on a tight schedule at the end of each month.",
-        "Three offices, all on the same contract.", "Asks for a review call every quarter.",
+        None,
+        None,
+        None,
+        "Prefers to pay by invoice, 30 days.",
+        "Runs on a tight schedule at the end of each month.",
+        "Three offices, all on the same contract.",
+        "Asks for a review call every quarter.",
     ]
     return [
         {
-            "id": id, "name": name, "industry": industry,
+            "id": id,
+            "name": name,
+            "industry": industry,
             "website": f"https://{_domain(name)}" if random.random() < 0.92 else None,
-            "notes": random.choice(notes), "created_at": created, "updated_at": created,
+            "notes": random.choice(notes),
+            "created_at": created,
+            "updated_at": created,
         }
         for id, (name, industry) in enumerate(names, 1)
     ]
@@ -266,21 +487,27 @@ def _contacts(random: Random, size: Size, organization_rows: list[dict], created
     # The large data set has more contacts than names, so a few people share one
     people = [people[index % len(people)] for index in range(size.contacts)]
     # Everyone has at least two contacts. A few people work for themselves.
-    employers = organization_rows * 2
+    employers: list[dict | None] = [*organization_rows, *organization_rows]
     employers += random.choices(organization_rows, k=int(size.contacts * 0.95) - len(employers))
     employers += [None] * (size.contacts - len(employers))
     rows = []
     for id, ((first, last), employer) in enumerate(zip(people, employers), 1):
         domain = _domain(employer["name"]) if employer else f"{first}{last}.example".lower()
-        rows.append({
-            "id": id, "name": f"{first} {last}",
-            "email": f"{first}.{last}@{domain}".lower() if random.random() < 0.95 else None,
-            "phone": f"({random.randint(201, 989)}) 555-{random.randint(100, 199):04}" if random.random() < 0.85 else None,
-            "job_title": random.choice(JOB_TITLES) if employer else "Consultant",
-            "organization_id": employer["id"] if employer else None,
-            "status": "Qualified" if random.random() < 0.18 else "Lead",
-            "created_at": created, "updated_at": created,
-        })
+        rows.append(
+            {
+                "id": id,
+                "name": f"{first} {last}",
+                "email": f"{first}.{last}@{domain}".lower() if random.random() < 0.95 else None,
+                "phone": f"({random.randint(201, 989)}) 555-{random.randint(100, 199):04}"
+                if random.random() < 0.85
+                else None,
+                "job_title": random.choice(JOB_TITLES) if employer else "Consultant",
+                "organization_id": employer["id"] if employer else None,
+                "status": "Qualified" if random.random() < 0.18 else "Lead",
+                "created_at": created,
+                "updated_at": created,
+            }
+        )
     return rows
 
 
@@ -332,8 +559,12 @@ def _deal(
     contact = random.choice([staff[0], staff[0], random.choice(staff)]) if staff and random.random() < 0.96 else None
     short_name = " ".join(plan.organization["name"].split(" ")[:-1]).removesuffix(" &")
     return {
-        "id": id, "name": f"{short_name} {kind}", "organization_id": plan.organization["id"],
-        "main_contact_id": contact and contact["id"], "stage": stage, "probability": probability,
+        "id": id,
+        "name": f"{short_name} {kind}",
+        "organization_id": plan.organization["id"],
+        "main_contact_id": contact and contact["id"],
+        "stage": stage,
+        "probability": probability,
         "value": min(120_000, max(5_000, round(value / 500) * 500)),
         "close_date": plan.close_date,
     }

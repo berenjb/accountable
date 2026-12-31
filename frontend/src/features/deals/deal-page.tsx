@@ -24,7 +24,8 @@ export function DealPage() {
   const close = () => setOpen(undefined)
 
   // A deleted record can still be in the cache, so a 404 counts for more than what is there
-  if (error && (!deal || isMissing(error))) return <RecordError error={error} onRetry={refetch} record="Deal" table={TABLE} />
+  if (error && (!deal || isMissing(error)))
+    return <RecordError error={error} onRetry={refetch} record="Deal" table={TABLE} />
   if (!deal) return <RecordLoading title="Deal" />
 
   const figure = (text: string) => <span className="num text-section font-semibold">{text}</span>
@@ -35,11 +36,19 @@ export function DealPage() {
     { label: 'Close date', value: figure(formatDay(deal.close_date)) },
     {
       label: 'Organization',
-      value: <Link className="link" to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>,
+      value: (
+        <Link className="link" to={`/organizations/${deal.organization_id}`}>
+          {deal.organization_name}
+        </Link>
+      ),
     },
     {
       label: 'Main contact',
-      value: deal.main_contact_id && <Link className="link" to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>,
+      value: deal.main_contact_id && (
+        <Link className="link" to={`/contacts/${deal.main_contact_id}`}>
+          {deal.main_contact_name}
+        </Link>
+      ),
     },
   ]
 
@@ -51,8 +60,12 @@ export function DealPage() {
     >
       <StageControl deal={deal} />
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start gap-3">
-        <Panel title="Details"><Details items={details} /></Panel>
-        <Panel title="Timeline"><Timeline of="deals" id={id} /></Panel>
+        <Panel title="Details">
+          <Details items={details} />
+        </Panel>
+        <Panel title="Timeline">
+          <Timeline of="deals" id={id} />
+        </Panel>
       </div>
       {open === 'edit' && <DealForm deal={deal} onClose={close} />}
       {open === 'delete' && <DeleteDeal deal={deal} onClose={close} onDeleted={() => navigate(TABLE.path)} />}

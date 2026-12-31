@@ -12,7 +12,10 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
-- `npm test` runs all the tests and fails if any test fails
+- `npm run check` runs every check below and all the tests, and fails if any of them fails
+- `npm run check:quick` does the same without the end-to-end tests
+- `npm run format` fixes the formatting
+- `npm test` runs all the tests, and fails if any test fails or the unit test coverage is below 80%
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
@@ -24,3 +27,18 @@ Testing will cover:
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
 The tests use a database of their own, so running them never changes your data.
+
+The checks use:
+
+1. Prettier for formatting, and ESLint with the recommended TypeScript, React Hooks and accessibility rules, for the frontend, `e2e/` and `scripts/`
+2. ruff for formatting and linting the backend
+3. TypeScript (`tsc`) for the frontend's types and ty for the backend's
+4. gitleaks for secrets, in the files and the git history. It's a separate program, installed once
+5. Vitest's v8 coverage and pytest-cov, each with a minimum of 80%
+
+ESLint and ruff both limit a function's cyclomatic complexity to 15. The settings are in `eslint.config.js`, `.prettierrc.json`, `pyproject.toml`, `frontend/vite.config.ts` and `scripts/gitleaks.mjs`.
+
+Two packages need explaining:
+
+- `typescript` at the repo root is TypeScript 6, for ESLint only, because typescript-eslint doesn't support version 7 yet. The frontend has its own TypeScript 7, so check types with `npm run check:tsc` and not with `npx tsc` at the root.
+- `eslint-plugin-jsx-a11y-x` is the ESLint community's fork of `eslint-plugin-jsx-a11y`, which doesn't support ESLint 10.

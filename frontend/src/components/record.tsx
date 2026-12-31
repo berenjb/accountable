@@ -23,8 +23,14 @@ export function Details({ items }: { items: Detail[] }) {
 export function RecordActions({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
   return (
     <>
-      <Button onClick={onEdit}><Pencil aria-hidden />Edit</Button>
-      <Button onClick={onDelete}><Trash2 aria-hidden />Delete</Button>
+      <Button onClick={onEdit}>
+        <Pencil aria-hidden />
+        Edit
+      </Button>
+      <Button onClick={onDelete}>
+        <Trash2 aria-hidden />
+        Delete
+      </Button>
     </>
   )
 }
@@ -34,8 +40,12 @@ export function RecordLoading({ title }: { title: string }) {
   return (
     <Page title={title} actions={<Placeholder className="h-9 w-40 bg-panel" />}>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start gap-3">
-        <Panel title="Details"><PlaceholderLines count={4} /></Panel>
-        <Panel title="Timeline"><PlaceholderLines count={6} /></Panel>
+        <Panel title="Details">
+          <PlaceholderLines count={4} />
+        </Panel>
+        <Panel title="Timeline">
+          <PlaceholderLines count={6} />
+        </Panel>
       </div>
     </Page>
   )

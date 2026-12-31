@@ -21,6 +21,10 @@ export default defineConfig({
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       env,
     },
-    { command: 'node node_modules/vite/bin/vite.js frontend --logLevel warn', url: `http://127.0.0.1:${WEB_PORT}`, env },
+    {
+      command: 'node node_modules/vite/bin/vite.js frontend --logLevel warn',
+      url: `http://127.0.0.1:${WEB_PORT}`,
+      env,
+    },
   ],
 })

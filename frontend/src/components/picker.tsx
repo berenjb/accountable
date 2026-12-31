@@ -69,7 +69,10 @@ export function Picker({ value, onChange, queryKey, search, placeholder, clearab
           {...control}
         >
           <span className={`truncate ${value ? '' : 'text-muted'}`}>{value?.name ?? placeholder}</span>
-          <ChevronDown aria-hidden className={`size-4 shrink-0 text-muted ${value && clearable ? 'absolute right-3' : ''}`} />
+          <ChevronDown
+            aria-hidden
+            className={`size-4 shrink-0 text-muted ${value && clearable ? 'absolute right-3' : ''}`}
+          />
         </Popover.Trigger>
         {value && clearable && (
           <IconButton label="Clear" className="absolute top-1 right-8 text-muted" onClick={() => onChange(null)}>
@@ -99,25 +102,28 @@ export function Picker({ value, onChange, queryKey, search, placeholder, clearab
           }}
           onKeyDown={onKeyDown}
         />
-        <ul id={listId} role="listbox" className="thin-scroll mt-1 max-h-52 overflow-y-auto">
+        <div id={listId} role="listbox" className="thin-scroll mt-1 max-h-52 overflow-y-auto">
           {options.map((option, index) => (
-            <li
+            // The focus stays in the search box, so the options are not stops for the Tab key
+            <button
               key={option.id}
               id={`${listId}-${index}`}
+              type="button"
               role="option"
+              tabIndex={-1}
               aria-selected={option.id === value?.id}
               onClick={() => choose(option)}
               onMouseMove={() => setActive(index)}
-              className={`flex items-center gap-2 rounded-chip px-2.5 py-1.5 ${index === active ? 'bg-page' : ''}`}
+              className={`flex w-full items-center gap-2 rounded-chip px-2.5 py-1.5 text-left ${index === active ? 'bg-page' : ''}`}
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{option.name}</span>
                 {option.detail && <span className="block truncate text-label text-muted">{option.detail}</span>}
               </span>
               {option.id === value?.id && <Check aria-hidden className="size-4 shrink-0" />}
-            </li>
+            </button>
           ))}
-        </ul>
+        </div>
         {results.isSuccess && options.length === 0 && <p className="px-2.5 py-1.5 text-muted">Nothing matches.</p>}
         {results.isError && <p className="px-2.5 py-1.5 text-raspberry-deep">{results.error.message}</p>}
       </Popover.Content>

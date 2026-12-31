@@ -1,5 +1,16 @@
 import type { ReactNode } from 'react'
-import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, useChartWidth, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  useChartWidth,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { formatMoney, formatMoneyShort, parseDay, plural } from '@/lib/format'
 import type { Month } from './api'
 
@@ -8,7 +19,8 @@ const AXIS_WIDTH = 46
 const TICK = { fill: 'var(--color-muted)', fontSize: 12 }
 const NUMBER_TICK = { ...TICK, fontFamily: 'var(--font-mono)' }
 
-const monthName = (month: string, length: 'short' | 'long' = 'short') => parseDay(month).toLocaleDateString('en-US', { month: length })
+const monthName = (month: string, length: 'short' | 'long' = 'short') =>
+  parseDay(month).toLocaleDateString('en-US', { month: length })
 
 /** "June 2026", or "December 2026 so far" for the current month */
 const fullMonth = (months: Month[], month: string) =>
@@ -33,7 +45,17 @@ export function axisSteps(top: number): number[] {
 }
 
 /** Shared by both charts, so that their months line up one above the other. */
-function MonthChart({ months, height, label, figure, showMonths, formatStep, top, highest, children }: {
+function MonthChart({
+  months,
+  height,
+  label,
+  figure,
+  showMonths,
+  formatStep,
+  top,
+  highest,
+  children,
+}: {
   months: Month[]
   height: number
   label: string
@@ -57,7 +79,12 @@ function MonthChart({ months, height, label, figure, showMonths, formatStep, top
   return (
     <div role="img" aria-label={`${label}. ${description}`} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top, right: 0, bottom: showMonths ? 0 : 6, left: 0 }} barCategoryGap={1} accessibilityLayer={false}>
+        <ComposedChart
+          data={data}
+          margin={{ top, right: 0, bottom: showMonths ? 0 : 6, left: 0 }}
+          barCategoryGap={1}
+          accessibilityLayer={false}
+        >
           <CartesianGrid vertical={false} syncWithTicks stroke="var(--color-line)" />
           <XAxis
             dataKey="month"
@@ -68,7 +95,14 @@ function MonthChart({ months, height, label, figure, showMonths, formatStep, top
             axisLine={false}
             tickLine={false}
             tick={({ x, y, payload, index }) => (
-              <text x={x} y={Number(y) + 12} textAnchor="middle" fontSize={12} fill={`var(--color-${index === LAST ? 'ink' : 'muted'})`} fontWeight={index === LAST ? 600 : 400}>
+              <text
+                x={x}
+                y={Number(y) + 12}
+                textAnchor="middle"
+                fontSize={12}
+                fill={`var(--color-${index === LAST ? 'ink' : 'muted'})`}
+                fontWeight={index === LAST ? 600 : 400}
+              >
                 {monthName(payload.value)}
               </text>
             )}
@@ -89,7 +123,9 @@ function MonthChart({ months, height, label, figure, showMonths, formatStep, top
             wrapperStyle={{ zIndex: 10 }}
             content={({ active, payload }) => {
               const month = payload?.[0]?.payload as Month | undefined
-              return active && month ? <ChartTooltip main={figure(month)} detail={fullMonth(months, month.month)} /> : null
+              return active && month ? (
+                <ChartTooltip main={figure(month)} detail={fullMonth(months, month.month)} />
+              ) : null
             }}
           />
           {children}
@@ -115,8 +151,24 @@ export function RevenueChart({ months }: { months: Month[] }) {
   // The label goes under the line when the line comes down to this month from above
   const below = months[LAST].value < months[LAST - 1].value && months[LAST].value > max * 0.2
   return (
-    <MonthChart months={months} highest={max * 1.05} top={26} height={214} label="Revenue won each month" formatStep={formatMoneyShort} figure={(month) => `${formatMoney(month.value)} won`}>
-      <Area dataKey="value" type="linear" stroke="none" fill="var(--color-green)" fillOpacity={0.1} isAnimationActive={false} activeDot={false} />
+    <MonthChart
+      months={months}
+      highest={max * 1.05}
+      top={26}
+      height={214}
+      label="Revenue won each month"
+      formatStep={formatMoneyShort}
+      figure={(month) => `${formatMoney(month.value)} won`}
+    >
+      <Area
+        dataKey="value"
+        type="linear"
+        stroke="none"
+        fill="var(--color-green)"
+        fillOpacity={0.1}
+        isAnimationActive={false}
+        activeDot={false}
+      />
       <Line dataKey="full" type="linear" activeDot={activeDot} {...line} />
       <Line
         dataKey="partial"
@@ -127,7 +179,14 @@ export function RevenueChart({ months }: { months: Month[] }) {
         dot={({ cx, cy, index }) =>
           index === LAST ? (
             <g key={index}>
-              <circle cx={cx} cy={cy} r={5} fill="var(--color-panel)" stroke="var(--color-green-deep)" strokeWidth={2} />
+              <circle
+                cx={cx}
+                cy={cy}
+                r={5}
+                fill="var(--color-panel)"
+                stroke="var(--color-green-deep)"
+                strokeWidth={2}
+              />
               <SoFar value={months[LAST].value} y={Number(cy) + (below ? 24 : -12)} />
             </g>
           ) : (

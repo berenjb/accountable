@@ -1,4 +1,5 @@
 import { useQuery, type QueryKey } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { useSave } from '@/lib/queries'
 import { Button } from './button'
 import { Dialog } from './dialog'
@@ -20,6 +21,7 @@ type DeleteDialogProps = {
 
 /** Every delete asks first. */
 export function DeleteDialog({ name, queryKey, consequence, remove, message, onClose, onDeleted }: DeleteDialogProps) {
+  const cancel = useRef<HTMLButtonElement>(null)
   const text = useQuery({ queryKey: [...queryKey, 'delete-impact'], queryFn: consequence, gcTime: 0 })
   const deleting = useSave({
     save: remove,
@@ -34,6 +36,7 @@ export function DeleteDialog({ name, queryKey, consequence, remove, message, onC
     <Dialog
       title={`Delete ${name}?`}
       onClose={onClose}
+      initialFocus={() => cancel.current}
       description={
         <div className="min-h-11 text-muted">
           {text.isPending && <Placeholder className="h-5 w-4/5" />}
@@ -43,7 +46,9 @@ export function DeleteDialog({ name, queryKey, consequence, remove, message, onC
       }
     >
       <div className="mt-4 flex justify-end gap-2">
-        <Button autoFocus onClick={onClose}>Cancel</Button>
+        <Button ref={cancel} onClick={onClose}>
+          Cancel
+        </Button>
         <Button look="danger" disabled={deleting.isPending || !text.data} onClick={() => deleting.mutate(undefined)}>
           Delete
         </Button>

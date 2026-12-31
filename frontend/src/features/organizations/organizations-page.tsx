@@ -16,7 +16,16 @@ import { Website } from './website'
 const path = (row: { id: number }) => `/organizations/${row.id}`
 
 const columns: Column<OrganizationRow>[] = [
-  { id: 'name', header: 'Name', width: '24%', cell: (row) => <Link className="font-medium hover:underline" to={path(row)}>{row.name}</Link> },
+  {
+    id: 'name',
+    header: 'Name',
+    width: '24%',
+    cell: (row) => (
+      <Link className="font-medium hover:underline" to={path(row)}>
+        {row.name}
+      </Link>
+    ),
+  },
   { id: 'industry', header: 'Industry', cell: (row) => row.industry },
   { id: 'website', header: 'Website', width: '24%', cell: (row) => <Website address={row.website} /> },
   { id: 'contacts', header: 'Contacts', numeric: true, width: '10%', cell: (row) => formatCount(row.contacts) },
@@ -35,7 +44,12 @@ export function OrganizationsPage() {
     <Page
       fixed
       title="Organizations"
-      actions={<Button look="primary" onClick={() => setAdding(true)}><Plus aria-hidden />Add organization</Button>}
+      actions={
+        <Button look="primary" onClick={() => setAdding(true)}>
+          <Plus aria-hidden />
+          Add organization
+        </Button>
+      }
     >
       <DataTable
         noun="organizations"

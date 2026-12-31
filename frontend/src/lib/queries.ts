@@ -8,7 +8,8 @@ export function createQueryClient() {
       // The backend is on this computer, so requests work without an internet connection
       queries: {
         networkMode: 'always',
-        retry: (failures, error) => failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
+        retry: (failures, error) =>
+          failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
         retryDelay: 300,
       },
       mutations: { networkMode: 'always' },

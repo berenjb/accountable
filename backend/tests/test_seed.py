@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 
 import pytest
 from sqlalchemy import func, insert, select, update
@@ -47,9 +48,17 @@ def test_the_amounts_and_the_mix():
 
 
 # The start and end of a month, a leap day and a new year are where dates go wrong
-@pytest.mark.parametrize("today", [
-    TODAY, date(2026, 1, 1), date(2026, 3, 1), date(2027, 12, 31), date(2028, 2, 29), date(2026, 11, 30),
-])
+@pytest.mark.parametrize(
+    "today",
+    [
+        TODAY,
+        date(2026, 1, 1),
+        date(2026, 3, 1),
+        date(2027, 12, 31),
+        date(2028, 2, 29),
+        date(2026, 11, 30),
+    ],
+)
 def test_dates_are_relative_to_today(today, monkeypatch):
     now = datetime(today.year, today.month, today.day, 8, 5).astimezone()
     monkeypatch.setattr(clock, "now", lambda: now)
@@ -70,7 +79,7 @@ def test_each_history_leads_to_the_deals_stage():
     by_id = {row["id"]: row for row in rows(deals)}
     for deal in by_id.values():
         moves = [row for row in log if row["deal_id"] == deal["id"] and row["kind"] == "Stage change"]
-        for earlier, later in zip(moves, moves[1:]):
+        for earlier, later in pairwise(moves):
             assert earlier["to_stage"] == later["from_stage"]
         if moves:
             assert moves[-1]["to_stage"] == deal["stage"]
@@ -120,5 +129,7 @@ def test_the_first_start_fills_the_database_and_later_ones_leave_it_alone():
 def test_the_large_data_set():
     sample_data.reset(sample_data.LARGE)
     with db.engine().connect() as conn:
-        counts = [conn.scalar(select(func.count()).select_from(t)) for t in (organizations, contacts, deals, activities)]
+        counts = [
+            conn.scalar(select(func.count()).select_from(t)) for t in (organizations, contacts, deals, activities)
+        ]
     assert counts == [2_000, 5_000, 2_000, 20_000]

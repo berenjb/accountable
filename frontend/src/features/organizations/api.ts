@@ -56,7 +56,9 @@ export const searchOrganizations = async (text: string) => {
 }
 
 export const saveOrganization = (id: number | undefined, values: OrganizationValues) =>
-  id === undefined ? api.post<Organization>('/organizations', values) : api.patch<Organization>(`/organizations/${id}`, values)
+  id === undefined
+    ? api.post<Organization>('/organizations', values)
+    : api.patch<Organization>(`/organizations/${id}`, values)
 
 export const deleteOrganization = (id: number) => api.delete(`/organizations/${id}`)
 

@@ -63,4 +63,5 @@ export const saveContact = (id: number | undefined, values: ContactValues) =>
 
 export const deleteContact = (id: number) => api.delete(`/contacts/${id}`)
 
-export const getContactImpact = (id: number) => api.get<{ activities: number; deals: number }>(`/contacts/${id}/delete-impact`)
+export const getContactImpact = (id: number) =>
+  api.get<{ activities: number; deals: number }>(`/contacts/${id}/delete-impact`)

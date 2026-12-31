@@ -5,7 +5,10 @@ import { dealKey, deleteDeal, getDealImpact } from './api'
 export const describeImpact = ({ activities }: { activities: number }) =>
   activities > 0 ? `This also deletes its ${plural(activities, 'activity')}.` : 'It has no activities.'
 
-export function DeleteDeal({ deal, ...props }: {
+export function DeleteDeal({
+  deal,
+  ...props
+}: {
   deal: { id: number; name: string }
   onClose: () => void
   onDeleted?: () => void

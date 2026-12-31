@@ -117,8 +117,12 @@ def test_totals(api, add):
         for column in api.get("/pipeline")["columns"]
     }
     assert totals == {
-        "New": (2, 1_505, 352.5), "Qualified": (0, 0, 0), "Proposal": (1, 3_000, 1_500),
-        "Negotiation": (0, 0, 0), "Won": (1, 9_000, 9_000), "Lost": (1, 400, 0),
+        "New": (2, 1_505, 352.5),
+        "Qualified": (0, 0, 0),
+        "Proposal": (1, 3_000, 1_500),
+        "Negotiation": (0, 0, 0),
+        "Won": (1, 9_000, 9_000),
+        "Lost": (1, 400, 0),
     }
     assert list(totals) == ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
     assert api.get("/pipeline")["open"] == {"count": 3, "value": 4_505, "expected": 1_852.5}

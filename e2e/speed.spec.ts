@@ -37,7 +37,11 @@ test('every page opens in under a second with the large data set', async ({ page
 })
 
 test('every search, sort and page change takes under a second', async ({ page }) => {
-  for (const [table, text] of [['organizations', 'ash'], ['contacts', 'reyes'], ['deals', 'renewal']]) {
+  for (const [table, text] of [
+    ['organizations', 'ash'],
+    ['contacts', 'reyes'],
+    ['deals', 'renewal'],
+  ]) {
     await page.goto(`/${table}`)
     const range = page.getByTestId('range')
     await expect(range).toHaveText(/^1-25 of/)

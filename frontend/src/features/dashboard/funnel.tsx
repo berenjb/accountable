@@ -19,11 +19,16 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
                   style={{ width: `${widest ? (value / widest) * 100 : 0}%` }}
                 />
                 <span className="num text-right text-small">{formatMoneyShort(value)}</span>
-                <span className="num pl-2 text-right text-small whitespace-nowrap text-muted">{plural(count, 'deal')}</span>
+                <span className="num pl-2 text-right text-small whitespace-nowrap text-muted">
+                  {plural(count, 'deal')}
+                </span>
               </li>
             </Tooltip.Trigger>
             <Tooltip.Portal>
-              <Tooltip.Content sideOffset={-4} className="z-10 rounded-control bg-ink px-3 py-2 text-label text-panel shadow-float">
+              <Tooltip.Content
+                sideOffset={-4}
+                className="z-10 rounded-control bg-ink px-3 py-2 text-label text-panel shadow-float"
+              >
                 <b className="num block text-body font-semibold">{formatMoney(value)}</b>
                 {plural(count, 'deal')} reached {stage}
               </Tooltip.Content>

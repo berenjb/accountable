@@ -27,9 +27,16 @@ def change_stage(request, api):
     return lambda id, stage: request.param(api, id, stage)
 
 
-@pytest.mark.parametrize("stage, usual", [
-    ("Qualified", 25), ("Proposal", 50), ("Negotiation", 75), ("Won", 100), ("Lost", 0),
-])
+@pytest.mark.parametrize(
+    "stage, usual",
+    [
+        ("Qualified", 25),
+        ("Proposal", 50),
+        ("Negotiation", 75),
+        ("Won", 100),
+        ("Lost", 0),
+    ],
+)
 def test_a_deal_takes_the_new_stages_probability(api, change_stage, stage, usual):
     id = api.deal(probability=33)
     change_stage(id, stage)

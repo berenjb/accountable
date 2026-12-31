@@ -18,7 +18,9 @@ test('deleting a contact', () => {
   expect(contact({ activities: 4, deals: 2 })).toBe(
     "This also deletes the 4 activities logged on them. The 2 deals they're the main contact on are kept, with no main contact.",
   )
-  expect(contact({ activities: 0, deals: 1 })).toBe("The 1 deal they're the main contact on is kept, with no main contact.")
+  expect(contact({ activities: 0, deals: 1 })).toBe(
+    "The 1 deal they're the main contact on is kept, with no main contact.",
+  )
   expect(contact({ activities: 0, deals: 0 })).toBe('They have no activities or deals.')
 })
 

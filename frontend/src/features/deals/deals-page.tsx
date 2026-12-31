@@ -16,22 +16,45 @@ import { LateMark, StageChip } from './marks'
 const path = (row: { id: number }) => `/deals/${row.id}`
 
 const columns: Column<Deal>[] = [
-  { id: 'name', header: 'Name', width: '21%', cell: (row) => <Link className="font-medium hover:underline" to={path(row)}>{row.name}</Link> },
+  {
+    id: 'name',
+    header: 'Name',
+    width: '21%',
+    cell: (row) => (
+      <Link className="font-medium hover:underline" to={path(row)}>
+        {row.name}
+      </Link>
+    ),
+  },
   {
     id: 'organization',
     header: 'Organization',
-    cell: (row) => <Link className="link" to={`/organizations/${row.organization_id}`}>{row.organization_name}</Link>,
+    cell: (row) => (
+      <Link className="link" to={`/organizations/${row.organization_id}`}>
+        {row.organization_name}
+      </Link>
+    ),
   },
   {
     id: 'main_contact',
     header: 'Main contact',
-    cell: (row) => row.main_contact_id && <Link className="link" to={`/contacts/${row.main_contact_id}`}>{row.main_contact_name}</Link>,
+    cell: (row) =>
+      row.main_contact_id && (
+        <Link className="link" to={`/contacts/${row.main_contact_id}`}>
+          {row.main_contact_name}
+        </Link>
+      ),
   },
   {
     id: 'stage',
     header: 'Stage',
     width: '16%',
-    cell: (row) => <span className="flex gap-1.5"><StageChip stage={row.stage} />{row.late && <LateMark />}</span>,
+    cell: (row) => (
+      <span className="flex gap-1.5">
+        <StageChip stage={row.stage} />
+        {row.late && <LateMark />}
+      </span>
+    ),
   },
   { id: 'value', header: 'Value', numeric: true, width: '10%', cell: (row) => formatMoney(row.value) },
   { id: 'probability', header: 'Probability', numeric: true, width: '10%', cell: (row) => `${row.probability}%` },
@@ -49,7 +72,12 @@ export function DealsPage() {
     <Page
       fixed
       title="Deals"
-      actions={<Button look="primary" onClick={() => setAdding(true)}><Plus aria-hidden />Add deal</Button>}
+      actions={
+        <Button look="primary" onClick={() => setAdding(true)}>
+          <Plus aria-hidden />
+          Add deal
+        </Button>
+      }
     >
       <DataTable
         noun="deals"

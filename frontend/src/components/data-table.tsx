@@ -2,11 +2,11 @@ import { tableFeatures, useTable, type ColumnDef } from '@tanstack/react-table'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Ellipsis, Pencil, Search, Trash2, X } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { formatCount } from '@/lib/format'
 import { PAGE_SIZES, type useTableState } from '@/lib/table-state'
-import { useDebounced } from '@/lib/use-debounced'
+import { TYPING_PAUSE } from '@/lib/use-debounced'
 import { Button, IconButton } from './button'
 import { Select } from './fields'
 import { EmptyState, ErrorState, Placeholder } from './states'
@@ -18,7 +18,13 @@ const features = tableFeatures({})
 type Features = typeof features
 
 /** The id is the name the API sorts by. */
-export type Column<Row> = { id: string; header: string; numeric?: boolean; width?: string; cell: (row: Row) => ReactNode }
+export type Column<Row> = {
+  id: string
+  header: string
+  numeric?: boolean
+  width?: string
+  cell: (row: Row) => ReactNode
+}
 
 type DataTableProps<Row> = {
   /** What the table lists, such as "contacts" */
@@ -37,7 +43,15 @@ type DataTableProps<Row> = {
 const NO_ROWS: never[] = []
 
 export function DataTable<Row extends { id: number; name: string }>({
-  noun, columns, query, table: { state, change, sortBy }, path, onEdit, onDelete, filter, empty,
+  noun,
+  columns,
+  query,
+  table: { state, change, sortBy },
+  path,
+  onEdit,
+  onDelete,
+  filter,
+  empty,
 }: DataTableProps<Row>) {
   const navigate = useNavigate()
   const { data, error, isPlaceholderData } = query
@@ -48,11 +62,19 @@ export function DataTable<Row extends { id: number; name: string }>({
       cell: ({ row }) => column.cell(row.original),
     })),
   )
-  const table = useTable({ features, columns: definitions, data: data?.items ?? (NO_ROWS as Row[]), getRowId: (row) => String(row.id) })
+  const table = useTable({
+    features,
+    columns: definitions,
+    data: data?.items ?? (NO_ROWS as Row[]),
+    getRowId: (row) => String(row.id),
+  })
   const look = Object.fromEntries(columns.map((column) => [column.id, column]))
 
   return (
-    <section aria-label={`List of ${noun}`} className="flex min-h-0 flex-1 flex-col rounded-panel bg-panel pt-3.5 pb-2.5">
+    <section
+      aria-label={`List of ${noun}`}
+      className="flex min-h-0 flex-1 flex-col rounded-panel bg-panel pt-3.5 pb-2.5"
+    >
       <div className="mb-2 flex items-center gap-4 px-4.5">
         <SearchBox noun={noun} value={state.search} onChange={(search) => change({ search })} />
         {filter}
@@ -79,45 +101,59 @@ export function DataTable<Row extends { id: number; name: string }>({
                         onClick={() => sortBy(header.column.id)}
                         className={`inline-flex h-7 max-w-full items-center gap-1 rounded-control px-2.5 text-label font-medium hover:bg-page ${numeric ? 'flex-row-reverse' : ''} ${sorted ? 'text-ink' : 'text-muted'}`}
                       >
-                        <span className="truncate"><table.FlexRender header={header} /></span>
+                        <span className="truncate">
+                          <table.FlexRender header={header} />
+                        </span>
                         <Arrow aria-hidden className={`size-3.5 shrink-0 ${sorted ? '' : 'invisible'}`} />
                       </button>
                     </th>
                   )
                 })}
-                <th className="sticky top-0 z-10 w-12 bg-panel"><span className="sr-only">Actions</span></th>
+                <th className="sticky top-0 z-10 w-12 bg-panel">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             ))}
           </thead>
           <tbody>
-            {!data && !error && Array.from({ length: state.pageSize }, (_, index) => (
-              <tr key={index}>
-                <td colSpan={columns.length + 1} className="h-10 px-2.5"><Placeholder className="h-5" /></td>
-              </tr>
-            ))}
-            {data && table.getRowModel().rows.map((row) => (
-              <tr
-                key={row.id}
-                className="group cursor-pointer"
-                onClick={(event) => {
-                  // The row menu is drawn elsewhere on the page, but its clicks still arrive here
-                  const target = event.target as Element
-                  if (event.currentTarget.contains(target) && !target.closest('a, button')) navigate(path(row.original))
-                }}
-              >
-                {row.getAllCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    className={`h-10 truncate px-2.5 first:rounded-l-control group-hover:bg-page ${look[cell.column.id].numeric ? 'num text-right text-small' : ''}`}
-                  >
-                    <table.FlexRender cell={cell} />
+            {!data &&
+              !error &&
+              Array.from({ length: state.pageSize }, (_, index) => (
+                <tr key={index}>
+                  <td colSpan={columns.length + 1} className="h-10 px-2.5">
+                    <Placeholder className="h-5" />
                   </td>
-                ))}
-                <td className="rounded-r-control px-2.5 group-hover:bg-page">
-                  <RowMenu name={row.original.name} onEdit={() => onEdit(row.original)} onDelete={() => onDelete(row.original)} />
-                </td>
-              </tr>
-            ))}
+                </tr>
+              ))}
+            {data &&
+              table.getRowModel().rows.map((row) => (
+                <tr
+                  key={row.id}
+                  className="group cursor-pointer"
+                  onClick={(event) => {
+                    // The row menu is drawn elsewhere on the page, but its clicks still arrive here
+                    const target = event.target as Element
+                    if (event.currentTarget.contains(target) && !target.closest('a, button'))
+                      navigate(path(row.original))
+                  }}
+                >
+                  {row.getAllCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      className={`h-10 truncate px-2.5 first:rounded-l-control group-hover:bg-page ${look[cell.column.id].numeric ? 'num text-right text-small' : ''}`}
+                    >
+                      <table.FlexRender cell={cell} />
+                    </td>
+                  ))}
+                  <td className="rounded-r-control px-2.5 group-hover:bg-page">
+                    <RowMenu
+                      name={row.original.name}
+                      onEdit={() => onEdit(row.original)}
+                      onDelete={() => onDelete(row.original)}
+                    />
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
         <div className="px-2.5">
@@ -145,19 +181,25 @@ export function DataTable<Row extends { id: number; name: string }>({
 function SearchBox({ noun, value, onChange }: { noun: string; value: string; onChange: (value: string) => void }) {
   const [text, setText] = useState(value)
   const [sent, setSent] = useState(value)
-  const settled = useDebounced(text)
+  const [seen, setSeen] = useState(value)
 
-  // The address can change on its own, through the back button or "Clear search"
-  if (value !== sent) {
+  // The address can change on its own, through the back button or "Clear search".
+  // It also changes a moment after a search is sent, and that must not undo newer typing.
+  if (value !== seen) {
+    setSeen(value)
     setSent(value)
-    setText(value)
+    if (value !== sent) setText(value)
   }
 
+  const send = useEffectEvent(() => {
+    setSent(text)
+    onChange(text)
+  })
   useEffect(() => {
-    if (settled !== text || settled === sent) return
-    setSent(settled)
-    onChange(settled)
-  }, [settled, text, sent, onChange])
+    if (text === sent) return
+    const timer = setTimeout(() => send(), TYPING_PAUSE)
+    return () => clearTimeout(timer)
+  }, [text, sent])
 
   return (
     <div className="flex h-9 w-72 items-center gap-2 rounded-control bg-page pr-1 pl-3 focus-within:ring-2 focus-within:ring-cerulean">
@@ -186,13 +228,23 @@ function RowMenu({ name, onEdit, onDelete }: { name: string; onEdit: () => void;
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
-        <IconButton label={`Actions for ${name}`} className="text-muted"><Ellipsis /></IconButton>
+        <IconButton label={`Actions for ${name}`} className="text-muted">
+          <Ellipsis />
+        </IconButton>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={4} className="z-20 min-w-32 rounded-control bg-panel p-1 shadow-float">
-          <DropdownMenu.Item className={item} onSelect={onEdit}><Pencil aria-hidden />Edit</DropdownMenu.Item>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={4}
+          className="z-20 min-w-32 rounded-control bg-panel p-1 shadow-float"
+        >
+          <DropdownMenu.Item className={item} onSelect={onEdit}>
+            <Pencil aria-hidden />
+            Edit
+          </DropdownMenu.Item>
           <DropdownMenu.Item className={`${item} text-raspberry-deep`} onSelect={onDelete}>
-            <Trash2 aria-hidden />Delete
+            <Trash2 aria-hidden />
+            Delete
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
@@ -200,7 +252,11 @@ function RowMenu({ name, onEdit, onDelete }: { name: string; onEdit: () => void;
   )
 }
 
-function Footer({ data, pageSize, change }: {
+function Footer({
+  data,
+  pageSize,
+  change,
+}: {
   data: Paged<unknown> | undefined
   pageSize: number
   change: ReturnType<typeof useTableState>['change']
@@ -224,8 +280,12 @@ function Footer({ data, pageSize, change }: {
         {data && `${formatCount(first)}-${formatCount(last)} of ${formatCount(data.total)}`}
       </span>
       <div className="flex gap-1">
-        <IconButton label="Previous page" disabled={page <= 1} onClick={() => change({ page: page - 1 })}><ChevronLeft /></IconButton>
-        <IconButton label="Next page" disabled={!data || last >= data.total} onClick={() => change({ page: page + 1 })}><ChevronRight /></IconButton>
+        <IconButton label="Previous page" disabled={page <= 1} onClick={() => change({ page: page - 1 })}>
+          <ChevronLeft />
+        </IconButton>
+        <IconButton label="Next page" disabled={!data || last >= data.total} onClick={() => change({ page: page + 1 })}>
+          <ChevronRight />
+        </IconButton>
       </div>
     </div>
   )

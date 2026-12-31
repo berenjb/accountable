@@ -13,7 +13,7 @@ test.beforeAll(() => {
   before = realData()
 })
 
-test('changes survive a restart, and the reset brings back the sample data', async ({ page, request }) => {
+test('changes survive a restart, and the reset brings back the sample data', async ({ page }) => {
   resetData({ database })
   let app = await startApp(database)
   await page.goto(`${app.address}/organizations`)
@@ -30,7 +30,9 @@ test('changes survive a restart, and the reset brings back the sample data', asy
 
   // The command itself, while the app is running
   execFileSync('npm', ['run', 'seed'], {
-    cwd: ROOT, env: { ...process.env, ACCOUNTABLE_DB_PATH: database }, shell: process.platform === 'win32',
+    cwd: ROOT,
+    env: { ...process.env, ACCOUNTABLE_DB_PATH: database },
+    shell: process.platform === 'win32',
   })
   await page.reload()
   await expect(page.getByText('No organizations match "still".')).toBeVisible()

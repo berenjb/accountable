@@ -4,20 +4,33 @@ import { isoDayFromToday } from '@/lib/format'
 import type { Entry, Kind } from './api'
 
 const ICONS: Record<Kind, typeof Mail> = {
-  Note: StickyNote, Call: Phone, Email: Mail, 'Stage change': ArrowRight, 'Became a customer': UserCheck,
+  Note: StickyNote,
+  Call: Phone,
+  Email: Mail,
+  'Stage change': ArrowRight,
+  'Became a customer': UserCheck,
 }
 
 export function KindIcon({ kind }: { kind: Kind }) {
   const Icon = ICONS[kind]
-  return <Icon aria-hidden className={`size-4 shrink-0 ${kind === 'Became a customer' ? 'text-green-deep' : 'text-muted'}`} />
+  return (
+    <Icon
+      aria-hidden
+      className={`size-4 shrink-0 ${kind === 'Became a customer' ? 'text-green-deep' : 'text-muted'}`}
+    />
+  )
 }
 
 /** A link to the contact or deal the entry was logged on */
 export function RecordLink({ entry }: { entry: Entry }) {
   return entry.deal_id ? (
-    <Link className="link" to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
+    <Link className="link" to={`/deals/${entry.deal_id}`}>
+      {entry.deal_name}
+    </Link>
   ) : (
-    <Link className="link" to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>
+    <Link className="link" to={`/contacts/${entry.contact_id}`}>
+      {entry.contact_name}
+    </Link>
   )
 }
 
@@ -31,7 +44,11 @@ export function EntryTitle({ entry }: { entry: Entry }) {
     'Stage change': '',
     'Became a customer': '',
   }[entry.kind]
-  return <>{lead} <RecordLink entry={entry} /></>
+  return (
+    <>
+      {lead} <RecordLink entry={entry} />
+    </>
+  )
 }
 
 export const OverdueMark = ({ count }: { count?: number }) => (

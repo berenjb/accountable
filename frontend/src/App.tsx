@@ -1,7 +1,15 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { BriefcaseBusiness, Building, Kanban, LayoutDashboard, UsersRound } from 'lucide-react'
 import { useState } from 'react'
-import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useLocation, type RouteObject } from 'react-router'
+import {
+  createBrowserRouter,
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  type RouteObject,
+} from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { Toaster } from 'sonner'
 import { Page, Panel } from './components/page'
@@ -52,7 +60,8 @@ export function App() {
         toastOptions={{
           unstyled: true,
           classNames: {
-            toast: 'flex w-80 items-center gap-2.5 rounded-control bg-ink px-4 py-3 font-sans text-body text-panel shadow-float',
+            toast:
+              'flex w-80 items-center gap-2.5 rounded-control bg-ink px-4 py-3 font-sans text-body text-panel shadow-float',
             success: '[&_svg]:text-green',
             error: '[&_svg]:text-marigold',
           },
@@ -105,7 +114,13 @@ function NotFound() {
   return (
     <Page title="Page not found">
       <Panel>
-        <EmptyState action={<Link className="link font-medium" to="/">Go to the dashboard</Link>}>
+        <EmptyState
+          action={
+            <Link className="link font-medium" to="/">
+              Go to the dashboard
+            </Link>
+          }
+        >
           There is nothing at this address.
         </EmptyState>
       </Panel>

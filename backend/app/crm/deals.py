@@ -1,17 +1,25 @@
 """Deals: the potential sales."""
 
 from datetime import date
-from typing import Annotated
+from typing import Annotated, TypedDict
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import Connection, RowMapping, case, delete, func, select
 
 from app import clock
 from app.crm import stages
 from app.crm.activities import Timeline, fetch_timeline
 from app.crm.fields import (
-    Complete, Day, Name, OptionalDay, OrganizationId, Probability, RecordId, Stage, Value, check_exists,
+    Day,
+    Name,
+    OptionalDay,
+    OrganizationId,
+    Probability,
+    RecordId,
+    Stage,
+    Value,
+    check_exists,
 )
 from app.crm.tables import STAGES, activities, contacts, deals, organizations
 from app.db import Read, Write
@@ -21,20 +29,26 @@ from app.listing import ListParams, Page, any_case, fetch_page, matches
 router = APIRouter(prefix="/api/deals")
 
 
-class DealFields(BaseModel):
-    name: Name = None
-    organization_id: OrganizationId = None
+class NewDeal(BaseModel):
+    # Checking the empty defaults is what reports a required field that was left out
+    name: Name = Field(None, validate_default=True)
+    organization_id: OrganizationId = Field(None, validate_default=True)
     main_contact_id: int | None = None
     stage: Stage = "New"
-    value: Value = None
-    probability: Probability = None
-    close_date: Day = None
-
-
-class NewDeal(DealFields, Complete):
+    value: Value = Field(None, validate_default=True)
     # Left out, these two start at the stage's usual figures
     probability: Probability | None = None
     close_date: OptionalDay = None
+
+
+class DealChanges(TypedDict, total=False):
+    name: Name
+    organization_id: OrganizationId
+    main_contact_id: int | None
+    stage: Stage
+    value: Value
+    probability: Probability
+    close_date: Day
 
 
 class Deal(BaseModel):
@@ -112,8 +126,8 @@ def read_deal(conn: Read, id: RecordId):
 
 
 @router.patch("/{id}", response_model=Deal)
-def change_deal(conn: Write, id: RecordId, body: DealFields):
-    changes = body.model_dump(exclude_unset=True)
+def change_deal(conn: Write, id: RecordId, body: DealChanges):
+    changes = dict(body)
     _check_links(conn, changes)
     stages.update_deal(conn, id, changes, now=clock.now(), today=clock.today())
     return get(conn, id)

@@ -17,12 +17,27 @@ export function FollowUpList({ followUps: { overdue, today, next } }: { followUp
     <div className="flex flex-col gap-2.5">
       <Group label="Overdue" heading={<OverdueMark />} entries={overdue} empty="Nothing overdue." />
       <Group label="Today" heading={<TodayMark />} entries={today} empty="Nothing due today." />
-      <Group label="Next 7 days" heading={<span className="text-label font-semibold">Next 7 days</span>} entries={next} empty="Nothing due in the next 7 days." />
+      <Group
+        label="Next 7 days"
+        heading={<span className="text-label font-semibold">Next 7 days</span>}
+        entries={next}
+        empty="Nothing due in the next 7 days."
+      />
     </div>
   )
 }
 
-function Group({ label, heading, entries, empty }: { label: string; heading: ReactNode; entries: Entry[]; empty: string }) {
+function Group({
+  label,
+  heading,
+  entries,
+  empty,
+}: {
+  label: string
+  heading: ReactNode
+  entries: Entry[]
+  empty: string
+}) {
   const [all, setAll] = useState(false)
   const shown = all ? entries : entries.slice(0, SHOWN_AT_FIRST)
   return (
@@ -32,9 +47,15 @@ function Group({ label, heading, entries, empty }: { label: string; heading: Rea
         <span className="num text-label font-medium text-muted">{formatCount(entries.length)}</span>
       </h3>
       {entries.length === 0 && <p className="px-2.5 py-1 text-muted">{empty}</p>}
-      <ul>{shown.map((entry) => <FollowUp key={entry.id} entry={entry} />)}</ul>
+      <ul>
+        {shown.map((entry) => (
+          <FollowUp key={entry.id} entry={entry} />
+        ))}
+      </ul>
       {shown.length < entries.length && (
-        <Button className="mt-1 h-8" onClick={() => setAll(true)}>Show {formatCount(entries.length - shown.length)} more</Button>
+        <Button className="mt-1 h-8" onClick={() => setAll(true)}>
+          Show {formatCount(entries.length - shown.length)} more
+        </Button>
       )}
     </section>
   )
@@ -54,7 +75,9 @@ function FollowUp({ entry }: { entry: Entry }) {
       />
       <span className="line-clamp-2 font-medium break-words">{entry.description}</span>
       <span className="num row-span-2 text-label font-medium text-muted">{formatDay(entry.follow_up_date!)}</span>
-      <span className="truncate text-label"><RecordLink entry={entry} /></span>
+      <span className="truncate text-label">
+        <RecordLink entry={entry} />
+      </span>
     </li>
   )
 }

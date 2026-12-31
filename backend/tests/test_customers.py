@@ -10,17 +10,21 @@ def status(api, contact):
     return api.get(f"/contacts/{contact}")["status"]
 
 
-@pytest.mark.parametrize("win", [
-    lambda api, id: api.post(f"/deals/{id}/move", stage="Won"),
-    lambda api, id: api.patch(f"/deals/{id}", stage="Won"),
-])
+@pytest.mark.parametrize(
+    "win",
+    [
+        lambda api, id: api.post(f"/deals/{id}/move", stage="Won"),
+        lambda api, id: api.patch(f"/deals/{id}", stage="Won"),
+    ],
+)
 def test_a_won_deal_makes_its_main_contact_a_customer(api, dana, win):
     deal = api.deal(main_contact_id=dana)
     win(api, deal)
     assert status(api, dana) == "Customer"
     # The deal's own entry shows here too, because Dana is its main contact
     assert api.timeline("contacts", dana) == [
-        "Became a customer when Acme renewal was won", "Moved from New to Won",
+        "Became a customer when Acme renewal was won",
+        "Moved from New to Won",
     ]
 
 

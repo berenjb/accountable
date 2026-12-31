@@ -11,12 +11,24 @@ export function changeFrom(before: Month, now: Month): string {
   return `${formatMoneyShort(Math.abs(change))} ${change > 0 ? 'more' : 'less'} than ${monthName(before)}`
 }
 
-function Figure({ label, figure, exact, children }: { label: string; figure: string; exact?: string; children: ReactNode }) {
+function Figure({
+  label,
+  figure,
+  exact,
+  children,
+}: {
+  label: string
+  figure: string
+  exact?: string
+  children: ReactNode
+}) {
   return (
     <div role="group" aria-label={label} className="flex min-w-0 flex-col">
       <h2 className="text-label font-medium text-muted">{label}</h2>
       <div className="flex min-h-9.5 items-center gap-3">
-        <strong title={exact} className="num text-figure font-semibold tracking-tighter">{figure}</strong>
+        <strong title={exact} className="num text-figure font-semibold tracking-tighter">
+          {figure}
+        </strong>
         <div className="flex flex-col justify-center text-label leading-[1.35] text-muted">{children}</div>
       </div>
     </div>
@@ -27,7 +39,10 @@ export function Figures({ data: { months, open, follow_ups } }: { data: Dashboar
   const now = months[months.length - 1]
   const { overdue, today } = follow_ups
   return (
-    <section aria-label="Main figures" className="grid grid-cols-[1.35fr_1fr_1.2fr_1fr] gap-6 rounded-panel bg-panel px-4.5 py-3">
+    <section
+      aria-label="Main figures"
+      className="grid grid-cols-[1.35fr_1fr_1.2fr_1fr] gap-6 rounded-panel bg-panel px-4.5 py-3"
+    >
       <Figure label="Won this month" figure={formatMoneyShort(now.value)} exact={formatMoney(now.value)}>
         <span>{plural(now.count, 'deal')}</span>
         <span>{changeFrom(months[months.length - 2], now)}</span>

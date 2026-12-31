@@ -37,7 +37,10 @@ test('moves to another column follow the stage rules and change the totals', () 
 })
 
 test('a late card stops being late when it closes, and is late again if an old one is reopened', () => {
-  const old = makeBoard({ New: [makeDeal(1, 'New', { close_date: '2026-03-01', late: true })], Lost: [makeDeal(2, 'Lost', { close_date: '2026-03-01' })] })
+  const old = makeBoard({
+    New: [makeDeal(1, 'New', { close_date: '2026-03-01', late: true })],
+    Lost: [makeDeal(2, 'Lost', { close_date: '2026-03-01' })],
+  })
   expect(column(applyMove(old, { id: 1, stage: 'Lost', before_id: 2 }, TODAY), 'Lost').cards[0].late).toBe(false)
   expect(column(applyMove(old, { id: 2, stage: 'New', before_id: 1 }, TODAY), 'New').cards[0].late).toBe(true)
 })

@@ -1,5 +1,6 @@
 """The board: one column of deals per stage, with totals."""
 
+from collections.abc import Mapping, Sequence
 from datetime import date
 
 from fastapi import APIRouter
@@ -38,7 +39,7 @@ class Move(BaseModel):
     """The deal to go just above, or nothing for the bottom of the column."""
 
 
-def totals(cards: list[dict]) -> dict:
+def totals(cards: Sequence[Mapping]) -> dict:
     return {
         "count": len(cards),
         "value": sum(card["value"] for card in cards),

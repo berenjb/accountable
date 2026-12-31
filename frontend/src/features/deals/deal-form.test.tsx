@@ -51,7 +51,12 @@ test('a new deal starts as New, 30 days out, and is sent as typed', async () => 
   await user.click(screen.getByRole('button', { name: 'Add deal' }))
   await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(sent[0].body).toEqual({
-    name: 'Renewal', organization_id: 7, main_contact_id: null, stage: 'New', value: 12500, probability: 10,
+    name: 'Renewal',
+    organization_id: 7,
+    main_contact_id: null,
+    stage: 'New',
+    value: 12500,
+    probability: 10,
     close_date: isoDayFromToday(30),
   })
   expect(await screen.findByText('Renewal was added')).toBeInTheDocument()
@@ -87,7 +92,10 @@ test('a deal added in the Won column starts at 100% and today', () => {
 
 test("the server's messages appear under the right field", async () => {
   fakeApi({
-    'PATCH /deals/1': () => ({ status: 422, body: { message: 'Some details need fixing', fields: { main_contact_id: 'This contact no longer exists' } } }),
+    'PATCH /deals/1': () => ({
+      status: 422,
+      body: { message: 'Some details need fixing', fields: { main_contact_id: 'This contact no longer exists' } },
+    }),
   })
   const onClose = vi.fn()
   show(<DealForm deal={makeDeal(1)} onClose={onClose} />)
@@ -122,6 +130,15 @@ test('the picker can be searched and used from the keyboard', async () => {
   expect(screen.getByLabelText(/Main contact/)).toHaveTextContent('Bob')
   await user.click(screen.getByRole('button', { name: 'Clear' }))
   expect(screen.getByLabelText(/Main contact/)).toHaveTextContent('None')
+})
+
+test('the picker can be used with a click', async () => {
+  fakeApi({ 'GET /contacts': () => ({ body: { items: [{ id: 1, name: 'Ann', organization_name: 'Acme' }] } }) })
+  show(<DealForm start={{ organization: acme }} onClose={() => {}} />)
+  await user.click(screen.getByLabelText(/Main contact/))
+  await user.click(await screen.findByRole('option', { name: /Ann/ }))
+  expect(screen.getByLabelText(/Main contact/)).toHaveTextContent('Ann')
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
 })
 
 test.each(['Escape', 'Cancel'])('%s closes without saving', async (way) => {

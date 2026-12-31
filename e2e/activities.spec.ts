@@ -6,7 +6,12 @@ test.beforeEach(async ({ request }) => {
   resetData()
   const acme = await add(request, 'organizations', { name: 'Acme' })
   dana = await add(request, 'contacts', { name: 'Dana Zed', organization_id: acme.id })
-  deal = await add(request, 'deals', { name: 'Acme renewal', organization_id: acme.id, main_contact_id: dana.id, value: 2000 })
+  deal = await add(request, 'deals', {
+    name: 'Acme renewal',
+    organization_id: acme.id,
+    main_contact_id: dana.id,
+    value: 2000,
+  })
 })
 
 test('log, edit in place and delete, on the deal and for its main contact', async ({ page }) => {
@@ -57,7 +62,12 @@ test('stage changes appear by themselves and can not be changed', async ({ page 
 
 test('a follow-up is on the dashboard until it is done, and comes back if it is not', async ({ page }) => {
   await page.goto(`/contacts/${dana.id}`)
-  for (const [text, due] of [['Zz overdue', -1], ['Zz today', 0], ['Zz next week', 7], ['Zz later', 8]] as const) {
+  for (const [text, due] of [
+    ['Zz overdue', -1],
+    ['Zz today', 0],
+    ['Zz next week', 7],
+    ['Zz later', 8],
+  ] as const) {
     await page.getByLabel('Description').fill(text)
     await page.getByLabel('Follow-up date').fill(days(due))
     await page.getByRole('button', { name: 'Log activity' }).click()
@@ -73,7 +83,10 @@ test('a follow-up is on the dashboard until it is done, and comes back if it is 
   await page.getByRole('checkbox', { name: 'Mark done: Zz today' }).click()
   await expect(group('Today')).not.toContainText('Zz today')
   await group('Overdue').getByRole('link', { name: 'Dana Zed' }).click()
-  const entry = page.getByRole('list', { name: 'Timeline entries' }).getByRole('listitem').filter({ hasText: 'Zz today' })
+  const entry = page
+    .getByRole('list', { name: 'Timeline entries' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Zz today' })
   await expect(entry.getByRole('checkbox')).toBeChecked()
   await entry.getByRole('checkbox').click()
   await expect(page.getByText('Marked not done')).toBeVisible()
@@ -122,7 +135,12 @@ test('the time can be typed key by key, when logging and when editing', async ({
 })
 
 test('a half-typed follow-up date is pointed out, and never saved as none', async ({ page, request }) => {
-  await add(request, 'activities', { deal_id: deal.id, kind: 'Call', description: 'Call back', follow_up_date: days(2) })
+  await add(request, 'activities', {
+    deal_id: deal.id,
+    kind: 'Call',
+    description: 'Call back',
+    follow_up_date: days(2),
+  })
   await page.goto(`/deals/${deal.id}`)
   const entry = page.getByRole('list', { name: 'Timeline entries' }).getByRole('listitem')
   const box = page.getByRole('form', { name: 'Log an activity' })

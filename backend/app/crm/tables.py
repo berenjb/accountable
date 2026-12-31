@@ -1,14 +1,28 @@
 """The four CRM tables, with their constraints and indexes."""
 
+from typing import Literal, get_args
+
 from sqlalchemy import (
-    BigInteger, Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer, String, Table, Text, false,
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Column,
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Table,
+    Text,
+    false,
 )
 
 from app.db import UtcDateTime, metadata
 
 STAGES = ("New", "Qualified", "Proposal", "Negotiation", "Won", "Lost")
 OPEN_STAGES = STAGES[:4]
-STATUSES = ("Lead", "Qualified", "Customer")
+ContactStatus = Literal["Lead", "Qualified", "Customer"]
+STATUSES: tuple[ContactStatus, ...] = get_args(ContactStatus)
 LOGGED_KINDS = ("Note", "Call", "Email")
 AUTOMATIC_KINDS = ("Stage change", "Became a customer")
 
@@ -26,7 +40,8 @@ def _times() -> list[Column]:
 
 # sqlite_autoincrement: the id of a deleted record is never given to a new one, as in Postgres.
 organizations = Table(
-    "organizations", metadata,
+    "organizations",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String(200), nullable=False),
     Column("website", Text),
@@ -38,7 +53,8 @@ organizations = Table(
 )
 
 contacts = Table(
-    "contacts", metadata,
+    "contacts",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String(200), nullable=False),
     Column("email", Text),
@@ -55,7 +71,8 @@ contacts = Table(
 )
 
 deals = Table(
-    "deals", metadata,
+    "deals",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String(200), nullable=False),
     Column("organization_id", ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False),
@@ -78,7 +95,8 @@ deals = Table(
 )
 
 activities = Table(
-    "activities", metadata,
+    "activities",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("kind", String(20), nullable=False),
     Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE")),
@@ -100,6 +118,8 @@ activities = Table(
 
 _open_follow_up = activities.c.follow_up_date.is_not(None) & activities.c.done.is_(false())
 Index(
-    "ix_activities_open_follow_ups", activities.c.follow_up_date,
-    sqlite_where=_open_follow_up, postgresql_where=_open_follow_up,
+    "ix_activities_open_follow_ups",
+    activities.c.follow_up_date,
+    sqlite_where=_open_follow_up,
+    postgresql_where=_open_follow_up,
 )

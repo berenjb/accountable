@@ -22,7 +22,8 @@ export function ContactPage() {
   const close = () => setOpen(undefined)
 
   // A deleted record can still be in the cache, so a 404 counts for more than what is there
-  if (error && (!contact || isMissing(error))) return <RecordError error={error} onRetry={refetch} record="Contact" table={TABLE} />
+  if (error && (!contact || isMissing(error)))
+    return <RecordError error={error} onRetry={refetch} record="Contact" table={TABLE} />
   if (!contact) return <RecordLoading title="Contact" />
 
   const details: Detail[] = [
@@ -30,11 +31,21 @@ export function ContactPage() {
     {
       label: 'Organization',
       value: contact.organization_id && (
-        <Link className="link" to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+        <Link className="link" to={`/organizations/${contact.organization_id}`}>
+          {contact.organization_name}
+        </Link>
       ),
     },
     { label: 'Phone', value: contact.phone && <span className="num text-small">{contact.phone}</span> },
-    { label: 'Email', value: contact.email && <a className="link" href={`mailto:${contact.email}`}>{contact.email}</a>, wide: true },
+    {
+      label: 'Email',
+      value: contact.email && (
+        <a className="link" href={`mailto:${contact.email}`}>
+          {contact.email}
+        </a>
+      ),
+      wide: true,
+    },
   ]
 
   return (
@@ -45,10 +56,16 @@ export function ContactPage() {
     >
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start gap-3">
         <div className="flex flex-col gap-3">
-          <Panel title="Details"><Details items={details} /></Panel>
-          <Panel title="Deals"><RelatedDeals deals={contact.deals} empty="Not the main contact on any deals." /></Panel>
+          <Panel title="Details">
+            <Details items={details} />
+          </Panel>
+          <Panel title="Deals">
+            <RelatedDeals deals={contact.deals} empty="Not the main contact on any deals." />
+          </Panel>
         </div>
-        <Panel title="Timeline"><Timeline of="contacts" id={id} /></Panel>
+        <Panel title="Timeline">
+          <Timeline of="contacts" id={id} />
+        </Panel>
       </div>
       {open === 'edit' && <ContactForm contact={contact} onClose={close} />}
       {open === 'delete' && <DeleteContact contact={contact} onClose={close} onDeleted={() => navigate(TABLE.path)} />}

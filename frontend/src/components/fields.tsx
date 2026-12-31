@@ -11,25 +11,35 @@ export type ControlProps = { id: string; 'aria-invalid'?: true; 'aria-describedb
 type FieldProps = {
   label: string
   required?: boolean
-  error?: string
+  error?: { message?: string }
   className?: string
   children: (control: ControlProps) => ReactNode
 }
 
 export function Field({ label, required, error, className = '', children }: FieldProps) {
   const id = useId()
+  const message = error?.message
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
       <label htmlFor={id} className="text-label font-medium text-muted">
         {label}
-        {required && <span aria-hidden className="text-raspberry-deep"> *</span>}
+        {required && (
+          <span aria-hidden className="text-raspberry-deep">
+            {' '}
+            *
+          </span>
+        )}
       </label>
       {children({
         id,
         ...(required ? { 'aria-required': true } : {}),
-        ...(error ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` } : {}),
+        ...(message ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` } : {}),
       })}
-      {error && <p id={`${id}-error`} className="text-label font-medium text-raspberry-deep">{error}</p>}
+      {message && (
+        <p id={`${id}-error`} className="text-label font-medium text-raspberry-deep">
+          {message}
+        </p>
+      )}
     </div>
   )
 }
@@ -50,7 +60,13 @@ type SelectProps<Option extends string> = Partial<ControlProps> & {
   className?: string
 }
 
-export function Select<Option extends string>({ value, options, onChange, className = '', ...control }: SelectProps<Option>) {
+export function Select<Option extends string>({
+  value,
+  options,
+  onChange,
+  className = '',
+  ...control
+}: SelectProps<Option>) {
   return (
     <Radix.Root value={value} onValueChange={(next) => onChange(next as Option)}>
       <Radix.Trigger className={`${INPUT_LOOK} flex h-9 items-center justify-between gap-2 ${className}`} {...control}>
@@ -71,7 +87,9 @@ export function Select<Option extends string>({ value, options, onChange, classN
                 className="flex h-8 items-center justify-between gap-3 rounded-chip px-2.5 outline-none data-highlighted:bg-page"
               >
                 <Radix.ItemText>{option}</Radix.ItemText>
-                <Radix.ItemIndicator><Check aria-hidden className="size-4" /></Radix.ItemIndicator>
+                <Radix.ItemIndicator>
+                  <Check aria-hidden className="size-4" />
+                </Radix.ItemIndicator>
               </Radix.Item>
             ))}
           </Radix.Viewport>

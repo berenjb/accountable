@@ -6,10 +6,17 @@ from app import clock
 from conftest import days
 
 
-@pytest.mark.parametrize("stage, close, late", [
-    ("New", -1, True), ("Negotiation", -1, True), ("New", 0, False), ("New", 1, False),
-    ("Won", -1, False), ("Lost", -1, False),
-])
+@pytest.mark.parametrize(
+    "stage, close, late",
+    [
+        ("New", -1, True),
+        ("Negotiation", -1, True),
+        ("New", 0, False),
+        ("New", 1, False),
+        ("Won", -1, False),
+        ("Lost", -1, False),
+    ],
+)
 def test_late(api, stage, close, late):
     organization = api.organization()
     contact = api.contact()

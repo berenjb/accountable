@@ -1,17 +1,17 @@
 """Contacts: the people we deal with, including leads and customers."""
 
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, TypedDict
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from app import clock
 from app.crm.activities import Timeline, fetch_timeline
-from app.crm.fields import Complete, Email, Name, OptionalText, RecordId, Status, check_exists
+from app.crm.fields import Email, Name, OptionalText, RecordId, Status, check_exists
 from app.crm.stages import customer_entry, is_late
-from app.crm.tables import STATUSES, activities, contacts, deals, organizations
+from app.crm.tables import STATUSES, ContactStatus, activities, contacts, deals, organizations
 from app.db import Read, Write
 from app.errors import Missing
 from app.listing import ListParams, Page, any_case, fetch_page, matches
@@ -19,8 +19,9 @@ from app.listing import ListParams, Page, any_case, fetch_page, matches
 router = APIRouter(prefix="/api/contacts")
 
 
-class ContactFields(BaseModel):
-    name: Name = None
+class NewContact(BaseModel):
+    # Checking the empty default is what reports a name that was left out
+    name: Name = Field(None, validate_default=True)
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
@@ -28,12 +29,17 @@ class ContactFields(BaseModel):
     status: Status = "Lead"
 
 
-class NewContact(ContactFields, Complete):
-    pass
+class ContactChanges(TypedDict, total=False):
+    name: Name
+    email: Email
+    phone: OptionalText
+    job_title: OptionalText
+    organization_id: int | None
+    status: Status
 
 
 class ContactListParams(ListParams):
-    status: Literal[STATUSES] | None = None
+    status: ContactStatus | None = None
     organization_first: int | None = None
     """Lists this organization's contacts before the others, for the main contact picker."""
 
@@ -121,7 +127,8 @@ def add_contact(conn: Write, body: NewContact):
     values = body.model_dump()
     check_exists(conn, organizations, values, "organization_id", "organization")
     now = clock.now()
-    id = conn.execute(insert(contacts).values(**values, created_at=now, updated_at=now)).inserted_primary_key[0]
+    row = insert(contacts).values(**values, created_at=now, updated_at=now)
+    id = conn.execute(row.returning(contacts.c.id)).scalar_one()
     if values["status"] == "Customer":
         conn.execute(insert(activities).values(**customer_entry(id, now)))
     return get(conn, id)
@@ -133,9 +140,9 @@ def read_contact(conn: Read, id: RecordId):
 
 
 @router.patch("/{id}", response_model=Contact)
-def change_contact(conn: Write, id: RecordId, body: ContactFields):
+def change_contact(conn: Write, id: RecordId, body: ContactChanges):
     before = get(conn, id)
-    changes = body.model_dump(exclude_unset=True)
+    changes = dict(body)
     check_exists(conn, organizations, changes, "organization_id", "organization")
     now = clock.now()
     conn.execute(update(contacts).where(contacts.c.id == id).values(**changes, updated_at=now))

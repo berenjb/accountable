@@ -1,0 +1,14 @@
+# Written by hand, or kept as they were made
+*.md
+docs/
+
+# The course's own files
+course/
+community_contributions/
+
+# Settings that tools write themselves
+.claude/
+.mcp.json
+
+# npm writes this
+package-lock.json

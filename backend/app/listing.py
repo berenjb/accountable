@@ -1,5 +1,6 @@
 """The search, sort and paging shared by every table."""
 
+from collections.abc import Sequence
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -34,13 +35,18 @@ def any_case(column: ColumnElement) -> ColumnElement:
 
 
 def fetch_page(
-    conn: Connection, query: Select, params: ListParams, *, sorts: dict[str, ColumnElement], id: ColumnElement,
-    first: list[ColumnElement] = [],
+    conn: Connection,
+    query: Select,
+    params: ListParams,
+    *,
+    sorts: dict[str, ColumnElement],
+    id: ColumnElement,
+    first: Sequence[ColumnElement] = (),
 ) -> dict:
     """One page of rows. Blanks always come last, and ties are settled by id so that pages never overlap."""
     if params.sort not in sorts:
         raise Rejected(sort=f"Sort by one of: {', '.join(sorts)}")
-    total = conn.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
+    total = conn.execute(select(func.count()).select_from(query.order_by(None).subquery())).scalar_one()
     # Deleting the last row of the last page leaves it empty, so show the one before
     page = min(params.page, max(1, -(-total // params.page_size)))
     column = sorts[params.sort]

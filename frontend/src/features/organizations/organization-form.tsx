@@ -23,7 +23,12 @@ type OrganizationFormProps = {
 
 export function OrganizationForm({ organization, onClose }: OrganizationFormProps) {
   const industries = useQuery(listIndustries)
-  const { register, handleSubmit, setError, formState: { errors } } = useForm({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       name: organization?.name ?? '',
@@ -50,23 +55,25 @@ export function OrganizationForm({ organization, onClose }: OrganizationFormProp
         saving.mutate(values, { onError: (error) => showServerErrors(error, setError, Object.keys(schema.shape)) }),
       )}
     >
-      <Field label="Name" required error={errors.name?.message}>
-        {(control) => <TextInput autoFocus {...control} {...register('name')} />}
+      <Field label="Name" required error={errors.name}>
+        {(control) => <TextInput {...control} {...register('name')} />}
       </Field>
-      <Field label="Website" error={errors.website?.message}>
+      <Field label="Website" error={errors.website}>
         {(control) => <TextInput placeholder="example.com" {...control} {...register('website')} />}
       </Field>
-      <Field label="Industry" error={errors.industry?.message}>
+      <Field label="Industry" error={errors.industry}>
         {(control) => (
           <>
             <TextInput list={`${control.id}-options`} {...control} {...register('industry')} />
             <datalist id={`${control.id}-options`}>
-              {industries.data?.map((industry) => <option key={industry} value={industry} />)}
+              {industries.data?.map((industry) => (
+                <option key={industry} value={industry} />
+              ))}
             </datalist>
           </>
         )}
       </Field>
-      <Field label="Notes" error={errors.notes?.message}>
+      <Field label="Notes" error={errors.notes}>
         {(control) => <TextArea {...control} {...register('notes')} />}
       </Field>
     </FormDialog>

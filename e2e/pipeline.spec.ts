@@ -4,7 +4,8 @@ import { add, days, expect, resetData, test } from './helpers'
 const STAGES = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost']
 const column = (page: Page, stage: string) => page.getByRole('region', { name: stage, exact: true })
 const cards = (page: Page, stage: string) => column(page, stage).locator('li h3')
-const card = (page: Page, stage: string, place: number) => column(page, stage).locator('li').nth(place)
+const card = (page: Page, stage: string, place: number) =>
+  column(page, stage).locator('li').nth(place).getByRole('button')
 const everyFigure = async (page: Page) => [
   await totals(page).innerText(),
   ...(await Promise.all(STAGES.map((stage) => column(page, stage).innerText()))),
@@ -34,7 +35,7 @@ test.beforeEach(async ({ page }) => {
   await expect(card(page, 'New', 0)).toBeVisible()
 })
 
-test('drag to another column: it stays there, and takes the stage\'s probability', async ({ page }) => {
+test("drag to another column: it stays there, and takes the stage's probability", async ({ page }) => {
   const [name] = await cards(page, 'New').allTextContents()
   const proposal = await cards(page, 'Proposal').allTextContents()
   const saved = settled(page)
@@ -143,8 +144,12 @@ test('add a deal straight into a column', async ({ page }) => {
 test('late marks, and closed deals from the last 30 days only', async ({ page, request }) => {
   const { id } = await add(request, 'organizations', { name: 'Acme' })
   const deals = [
-    ['late', 'New', -1], ['on time', 'New', 0], ['won 30 days ago', 'Won', -30], ['won 31 days ago', 'Won', -31],
-    ['lost 30 days ago', 'Lost', -30], ['lost 31 days ago', 'Lost', -31],
+    ['late', 'New', -1],
+    ['on time', 'New', 0],
+    ['won 30 days ago', 'Won', -30],
+    ['won 31 days ago', 'Won', -31],
+    ['lost 30 days ago', 'Lost', -30],
+    ['lost 31 days ago', 'Lost', -31],
   ] as const
   for (const [name, stage, due] of deals) {
     await add(request, 'deals', { name, stage, close_date: days(due), organization_id: id, value: 1 })
@@ -163,6 +168,10 @@ test('columns scroll on their own', async ({ page }) => {
   await list.hover()
   await page.mouse.wheel(0, 400)
   await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(100)
-  expect(await column(page, 'Qualified').getByRole('list').evaluate((element) => element.scrollTop)).toBe(0)
+  expect(
+    await column(page, 'Qualified')
+      .getByRole('list')
+      .evaluate((element) => element.scrollTop),
+  ).toBe(0)
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })

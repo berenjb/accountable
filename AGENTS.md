@@ -15,6 +15,15 @@ Only read the folder of the change you're working on, which has the same name as
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks
 
-Run `npm test` before calling a piece of work done. It runs the backend unit tests (pytest), the type check and frontend unit tests (Vitest), then the end-to-end tests in Chrome (Playwright). It stops at the first suite that fails and exits with an error. Fix every failure, and don't skip or delete a test to get a pass.
+Run `npm run check` before calling a piece of work done. It runs every check, even after one fails, then prints a summary and exits with an error if any failed:
+
+- Prettier and ESLint for the frontend, ruff for the backend. No function may have a cyclomatic complexity above 15
+- `tsc` for the frontend, `ty` for the backend
+- gitleaks, which looks for secrets in the files and the git history. Only the root `.env` may hold them, while git ignores it
+- `npm test`: the backend unit tests (pytest), the frontend unit tests (Vitest), then the end-to-end tests in Chrome (Playwright). It stops at the first suite that fails. Each unit suite needs at least 80% coverage
+
+While working, `npm run check:quick` runs the same checks without the end-to-end tests, and `npm run format` fixes the formatting.
+
+Fix every failure at its cause. Don't skip or delete a test, and don't turn off, loosen or work around a rule to get a pass. If a rule doesn't suit the project, ask the owner first.

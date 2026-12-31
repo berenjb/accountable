@@ -1,10 +1,17 @@
 import {
-  DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors,
-  type Announcements, type DragEndEvent,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { Plus } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/button'
 import { Page, Panel } from '@/components/page'
 import { ErrorState, Placeholder } from '@/components/states'
@@ -29,10 +36,19 @@ export function PipelinePage() {
       fixed
       title="Pipeline"
       beside={board && <OpenTotals totals={board.open} />}
-      actions={<Button look="primary" onClick={() => setAdding('New')}><Plus aria-hidden />Add deal</Button>}
+      actions={
+        <Button look="primary" onClick={() => setAdding('New')}>
+          <Plus aria-hidden />
+          Add deal
+        </Button>
+      }
     >
-      {board ? <Columns board={board} move={move} onAdd={setAdding} /> : error ? (
-        <Panel><ErrorState error={error} onRetry={refetch} /></Panel>
+      {board ? (
+        <Columns board={board} move={move} onAdd={setAdding} />
+      ) : error ? (
+        <Panel>
+          <ErrorState error={error} onRetry={refetch} />
+        </Panel>
       ) : (
         <LoadingColumns />
       )}
@@ -66,35 +82,37 @@ function Columns({ board, move, onAdd }: { board: Board; move: (move: Move) => v
   )
   // While a card is being dragged, the columns follow it. The totals wait until it is dropped.
   const [dragging, setDragging] = useState<{ id: number; lists: Lists }>()
-  const lists = dragging?.lists ?? (Object.fromEntries(board.columns.map(({ stage, cards }) => [stage, cards.map(({ id }) => id)])) as Lists)
+  const lists =
+    dragging?.lists ??
+    (Object.fromEntries(board.columns.map(({ stage, cards }) => [stage, cards.map(({ id }) => id)])) as Lists)
 
-  // dnd-kit asks for these between renders, so it reads the latest lists from here
+  // dnd-kit keeps the keyboard's options from the start of a drag, so they read the latest lists from here
   const latest = useRef(lists)
-  latest.current = lists
-  const [target] = useState(() => findTarget(() => latest.current))
-  const [coordinateGetter] = useState(() => moveByKey(() => latest.current))
+  useLayoutEffect(() => {
+    latest.current = lists
+  })
   const sensors = useSensors(
     // Moving a little starts a drag, so that a plain click can open the deal
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
     useSensor(KeyboardSensor, {
-      coordinateGetter,
+      coordinateGetter: (event, args) => moveByKey(latest.current)(event, args),
       keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter', 'Tab'] },
     }),
   )
 
   function follow(event: Pick<DragEndEvent, 'active' | 'over'>) {
-    const next = moveToColumn(latest.current, event)
-    if (next !== latest.current) setDragging({ id: Number(event.active.id), lists: next })
+    const next = moveToColumn(lists, event)
+    if (next !== lists) setDragging({ id: Number(event.active.id), lists: next })
   }
 
   function drop({ active, over }: DragEndEvent) {
     setDragging(undefined)
     const id = Number(active.id)
-    const stage = stageOf(latest.current, id)
+    const stage = stageOf(lists, id)
     const before = deals.get(id)
     if (!over || !stage || !before) return
-    const column = latest.current[stage]
+    const column = lists[stage]
     const to = column.indexOf(Number(over.id))
     const order = to === -1 ? column : arrayMove(column, column.indexOf(id), to)
     const nextTo = (ids: number[]) => ids[ids.indexOf(id) + 1] ?? null
@@ -107,10 +125,10 @@ function Columns({ board, move, onAdd }: { board: Board; move: (move: Move) => v
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
     onDragOver: ({ active, over }) => {
-      const stage = over && stageOf(latest.current, over.id)
+      const stage = over && stageOf(lists, over.id)
       return stage ? `${name(active.id)} is over ${stage}.` : undefined
     },
-    onDragEnd: ({ active }) => `${name(active.id)} was dropped in ${stageOf(latest.current, active.id)}.`,
+    onDragEnd: ({ active }) => `${name(active.id)} was dropped in ${stageOf(lists, active.id)}.`,
     onDragCancel: ({ active }) => `${name(active.id)} was put back.`,
   }
   const held = dragging && deals.get(dragging.id)
@@ -118,11 +136,12 @@ function Columns({ board, move, onAdd }: { board: Board; move: (move: Move) => v
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={target}
+      collisionDetection={findTarget(lists)}
       accessibility={{
         announcements,
         screenReaderInstructions: {
-          draggable: 'Press Enter to open the deal. Press Space to pick it up, the arrow keys to move it, Space to drop it and Escape to put it back.',
+          draggable:
+            'Press Enter to open the deal. Press Space to pick it up, the arrow keys to move it, Space to drop it and Escape to put it back.',
         },
       }}
       onDragStart={({ active }) => setDragging({ id: Number(active.id), lists })}
@@ -151,9 +170,15 @@ function LoadingColumns() {
     <div role="status" aria-label="Loading" className={COLUMNS}>
       {STAGES.map((stage) => (
         <div key={stage} className={`flex flex-col gap-1 overflow-hidden rounded-panel ${STAGE_LOOKS[stage].tint}`}>
-          <div className={`px-3 py-1.25 text-column leading-7 font-bold tracking-tight ${STAGE_LOOKS[stage].fill} ${STAGE_LOOKS[stage].on}`}>{stage}</div>
+          <div
+            className={`px-3 py-1.25 text-column leading-7 font-bold tracking-tight ${STAGE_LOOKS[stage].fill} ${STAGE_LOOKS[stage].on}`}
+          >
+            {stage}
+          </div>
           <div className="mt-11.75 flex flex-col gap-1 px-1.5">
-            {Array.from({ length: 4 }, (_, index) => <Placeholder key={index} className="h-25 bg-panel/70" />)}
+            {Array.from({ length: 4 }, (_, index) => (
+              <Placeholder key={index} className="h-25 bg-panel/70" />
+            ))}
           </div>
         </div>
       ))}

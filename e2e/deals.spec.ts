@@ -21,7 +21,8 @@ test('add, find, edit and delete a deal', async ({ page }) => {
   await page.getByRole('searchbox').fill('zz big')
   await expect(firstColumn(page)).toHaveText(['Zz big one'])
   const row = page.getByRole('row').nth(1)
-  for (const text of ['Northwind Logistics', 'New', '$12,500', '10%', longDate(days(30))]) await expect(row).toContainText(text)
+  for (const text of ['Northwind Logistics', 'New', '$12,500', '10%', longDate(days(30))])
+    await expect(row).toContainText(text)
 
   await chooseFromRowMenu(page, 'Zz big one', 'Edit')
   await choose(page, 'Stage', 'Won')
@@ -41,7 +42,11 @@ test('add, find, edit and delete a deal', async ({ page }) => {
 
 test('late deals stand out', async ({ page, request }) => {
   const { id } = await add(request, 'organizations', { name: 'Acme' })
-  for (const [name, stage, due] of [['Zz yesterday', 'New', -1], ['Zz today', 'New', 0], ['Zz lost', 'Lost', -1]] as const) {
+  for (const [name, stage, due] of [
+    ['Zz yesterday', 'New', -1],
+    ['Zz today', 'New', 0],
+    ['Zz lost', 'Lost', -1],
+  ] as const) {
     await add(request, 'deals', { name, stage, close_date: days(due), organization_id: id, value: 1 })
   }
   await page.goto('/deals?search=zz')

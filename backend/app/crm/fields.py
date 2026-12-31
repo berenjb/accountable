@@ -1,11 +1,12 @@
 """The checks on each field, with the message people see when one fails."""
 
 import re
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated, Any
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import BeforeValidator, Field
 from pydantic_core import PydanticCustomError
 from sqlalchemy import Connection, Table, select
 
@@ -18,17 +19,8 @@ MAX_VALUE = 100_000_000
 MAX_ID = 2**63 - 1  # The largest number the database can look up
 
 
-class Complete(BaseModel):
-    """For adding a record: fields that were left out are checked too, so required ones are reported.
-
-    Changes are checked without this, and only the fields that were sent are saved.
-    """
-
-    model_config = ConfigDict(validate_default=True)
-
-
 def _error(message: str) -> PydanticCustomError:
-    return PydanticCustomError("field", message)
+    return PydanticCustomError("field", "{message}", {"message": message})
 
 
 def _clean(value: Any) -> str | None:
@@ -65,7 +57,7 @@ def _website(value: Any) -> str | None:
         text = f"https://{text}"
     try:
         parts = urlsplit(text)
-        parts.port  # Reading it checks it
+        _ = parts.port  # Reading it checks it
         good = parts.scheme in ("http", "https") and re.fullmatch(r"[^\s.]+(\.[^\s.]+)+", parts.hostname or "")
     except ValueError:
         good = False
@@ -94,8 +86,8 @@ def _whole(missing: str, wrong: str, high: int):
     return BeforeValidator(check)
 
 
-def _day(value: Any) -> date | None:
-    if value is None or type(value) is date:
+def _day(value: Any) -> date:
+    if type(value) is date:
         return value
     try:
         return date.fromisoformat(value)
@@ -103,10 +95,8 @@ def _day(value: Any) -> date | None:
         raise _error("Enter a date") from None
 
 
-def _required_day(value: Any) -> date:
-    if value is None:
-        raise _error("Enter a date")
-    return _day(value)
+def _optional_day(value: Any) -> date | None:
+    return None if value is None else _day(value)
 
 
 def _moment(value: Any) -> datetime:
@@ -136,21 +126,17 @@ Website = Annotated[str | None, BeforeValidator(_website)]
 Status = Annotated[str, _choice("Choose a status", STATUSES)]
 Stage = Annotated[str, _choice("Choose a stage", STAGES)]
 Kind = Annotated[str, _choice("Choose note, call or email", LOGGED_KINDS)]
-Value = Annotated[
-    int, _whole("Enter a value", f"Enter whole dollars, from 0 to {MAX_VALUE:,}", MAX_VALUE)
-]
-Probability = Annotated[
-    int, _whole("Enter a probability", "Enter a whole percent, from 0 to 100", 100)
-]
-Day = Annotated[date, BeforeValidator(_required_day)]
-OptionalDay = Annotated[date | None, BeforeValidator(_day)]
+Value = Annotated[int, _whole("Enter a value", f"Enter whole dollars, from 0 to {MAX_VALUE:,}", MAX_VALUE)]
+Probability = Annotated[int, _whole("Enter a probability", "Enter a whole percent, from 0 to 100", 100)]
+Day = Annotated[date, BeforeValidator(_day)]
+OptionalDay = Annotated[date | None, BeforeValidator(_optional_day)]
 Moment = Annotated[datetime, BeforeValidator(_moment)]
 RecordId = Annotated[int, Field(ge=1, le=MAX_ID)]
 """The id in an address."""
 OrganizationId = Annotated[int, _record("Choose an organization")]
 
 
-def check_exists(conn: Connection, table: Table, values: dict, field: str, record: str) -> None:
+def check_exists(conn: Connection, table: Table, values: Mapping[str, object], field: str, record: str) -> None:
     """Rejects a link to a record that has been deleted."""
     id = values.get(field)
     if id is not None and conn.scalar(select(table.c.id).where(table.c.id == id)) is None:

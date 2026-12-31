@@ -7,8 +7,16 @@ import type { Entry } from './api'
 
 const user = userEvent.setup()
 const entry: Entry & { kind: 'Call' } = {
-  id: 1, kind: 'Call', description: 'Hello', occurred_at: '2026-03-01T09:00:30Z', follow_up_date: '2026-03-09', done: false,
-  contact_id: 1, contact_name: 'Dana', deal_id: null, deal_name: null,
+  id: 1,
+  kind: 'Call',
+  description: 'Hello',
+  occurred_at: '2026-03-01T09:00:30Z',
+  follow_up_date: '2026-03-09',
+  done: false,
+  contact_id: 1,
+  contact_name: 'Dana',
+  deal_id: null,
+  deal_name: null,
 }
 
 test('needs a description', async () => {
@@ -42,6 +50,7 @@ test('editing leaves an untouched time alone', async () => {
 test('Escape cancels an edit', async () => {
   const onCancel = vi.fn()
   show(<ActivityForm entry={entry} saving={false} onSave={() => {}} onCancel={onCancel} />)
+  expect(screen.getByLabelText(/Description/)).toHaveFocus()
   await user.keyboard('{Escape}')
   expect(onCancel).toHaveBeenCalled()
 })
@@ -70,7 +79,9 @@ test('a half-typed follow-up date is not taken for none', async () => {
   const due = screen.getByLabelText('Follow-up date')
   // The browser gives a half-typed date as an empty one, and only says here that something is there
   fireEvent.change(due, { target: { value: '' } })
-  const validity = vi.spyOn(due as HTMLInputElement, 'validity', 'get').mockReturnValue({ badInput: true } as ValidityState)
+  const validity = vi
+    .spyOn(due as HTMLInputElement, 'validity', 'get')
+    .mockReturnValue({ badInput: true } as ValidityState)
   await user.click(screen.getByRole('button', { name: 'Save' }))
   expect(await screen.findByText('Enter a date')).toBeVisible()
   expect(onSave).not.toHaveBeenCalled()

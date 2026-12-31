@@ -10,7 +10,8 @@ async function allDeals(request: import('@playwright/test').APIRequestContext): 
   return items
 }
 
-const sum = (deals: Deal[], figure = (deal: Deal) => deal.value) => deals.reduce((total, deal) => total + figure(deal), 0)
+const sum = (deals: Deal[], figure = (deal: Deal) => deal.value) =>
+  deals.reduce((total, deal) => total + figure(deal), 0)
 const isOpen = (deal: Deal) => !['Won', 'Lost'].includes(deal.stage)
 const thisMonth = () => `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
 
@@ -40,9 +41,16 @@ test('the figures match the data', async ({ page, request }) => {
 test('winning a deal updates the figures and makes the contact a customer', async ({ page, request }) => {
   const acme = await add(request, 'organizations', { name: 'Acme' })
   const dana = await add(request, 'contacts', { name: 'Dana Zed', organization_id: acme.id })
-  const deal = await add(request, 'deals', { name: 'Acme renewal', organization_id: acme.id, main_contact_id: dana.id, value: 1_000_000 })
+  const deal = await add(request, 'deals', {
+    name: 'Acme renewal',
+    organization_id: acme.id,
+    main_contact_id: dana.id,
+    value: 1_000_000,
+  })
   // Early in a month the sample data has no wins in it yet, so clear them to get the same result on any day
-  const wonNow = (await allDeals(request)).filter((other) => other.stage === 'Won' && other.close_date.startsWith(thisMonth()))
+  const wonNow = (await allDeals(request)).filter(
+    (other) => other.stage === 'Won' && other.close_date.startsWith(thisMonth()),
+  )
   for (const { id } of wonNow) expect((await request.delete(`/api/deals/${id}`)).ok()).toBe(true)
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('group', { name: 'Stage' }).getByRole('button', { name: 'Won' }).click()

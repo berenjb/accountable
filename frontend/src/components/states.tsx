@@ -42,7 +42,12 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry: () => vo
 }
 
 /** What a record's page shows when the record can't be loaded. */
-export function RecordError({ error, onRetry, record, table }: {
+export function RecordError({
+  error,
+  onRetry,
+  record,
+  table,
+}: {
   error: Error
   onRetry: () => void
   record: string
@@ -53,7 +58,13 @@ export function RecordError({ error, onRetry, record, table }: {
     <Page title={missing ? `${record} not found` : record}>
       <div className="rounded-panel bg-panel px-4.5 py-3.5">
         {missing ? (
-          <EmptyState action={<Link className="link font-medium" to={table.path}>Go to {table.name.toLowerCase()}</Link>}>
+          <EmptyState
+            action={
+              <Link className="link font-medium" to={table.path}>
+                Go to {table.name.toLowerCase()}
+              </Link>
+            }
+          >
             {error.message}.
           </EmptyState>
         ) : (

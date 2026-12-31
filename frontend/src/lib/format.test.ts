@@ -1,14 +1,35 @@
 import { expect, test } from 'vitest'
-import { formatAgo, formatDay, formatMoment, formatMoney, formatMoneyShort, isoDayFromToday, plural, toLocalInput } from './format'
-
-test.each([[0, '$0'], [950, '$950'], [12500, '$12,500'], [1234567.5, '$1,234,568'], [100_000_000, '$100,000,000']])(
-  'money in full: %d',
-  (dollars, text) => expect(formatMoney(dollars)).toBe(text),
-)
+import {
+  formatAgo,
+  formatDay,
+  formatMoment,
+  formatMoney,
+  formatMoneyShort,
+  isoDayFromToday,
+  plural,
+  toLocalInput,
+} from './format'
 
 test.each([
-  [0, '$0'], [999, '$999'], [999.6, '$1K'], [1_000, '$1K'], [84_499, '$84K'], [84_500, '$85K'],
-  [999_499, '$999K'], [999_500, '$1.0M'], [999_999, '$1.0M'], [1_240_000, '$1.2M'], [38_900_000, '$38.9M'],
+  [0, '$0'],
+  [950, '$950'],
+  [12500, '$12,500'],
+  [1234567.5, '$1,234,568'],
+  [100_000_000, '$100,000,000'],
+])('money in full: %d', (dollars, text) => expect(formatMoney(dollars)).toBe(text))
+
+test.each([
+  [0, '$0'],
+  [999, '$999'],
+  [999.6, '$1K'],
+  [1_000, '$1K'],
+  [84_499, '$84K'],
+  [84_500, '$85K'],
+  [999_499, '$999K'],
+  [999_500, '$1.0M'],
+  [999_999, '$1.0M'],
+  [1_240_000, '$1.2M'],
+  [38_900_000, '$38.9M'],
 ])('money in short: %d', (dollars, text) => expect(formatMoneyShort(dollars)).toBe(text))
 
 test('dates with no time stay on their day', () => {
@@ -23,8 +44,15 @@ test('moments are shown in local time', () => {
 })
 
 test.each([
-  [0, 'Just now'], [59, 'Just now'], [60, '1 minute ago'], [59 * 60, '59 minutes ago'], [3600, '1 hour ago'],
-  [2 * 3600 + 100, '2 hours ago'], [24 * 3600, '1 day ago'], [29 * 86400, '29 days ago'], [31 * 86400, 'Feb 9, 2026'],
+  [0, 'Just now'],
+  [59, 'Just now'],
+  [60, '1 minute ago'],
+  [59 * 60, '59 minutes ago'],
+  [3600, '1 hour ago'],
+  [2 * 3600 + 100, '2 hours ago'],
+  [24 * 3600, '1 day ago'],
+  [29 * 86400, '29 days ago'],
+  [31 * 86400, 'Feb 9, 2026'],
   [-3600, 'Mar 12, 2026, 1:00 PM'],
 ])('%d seconds ago', (seconds, text) => {
   const now = new Date(2026, 2, 12, 12)
@@ -37,5 +65,7 @@ test('plurals', () => {
 })
 
 test('days from today', () => {
-  expect(new Date(`${isoDayFromToday(30)}T12:00`).getTime() - new Date(`${isoDayFromToday()}T12:00`).getTime()).toBeCloseTo(30 * 86_400_000, -7)
+  expect(
+    new Date(`${isoDayFromToday(30)}T12:00`).getTime() - new Date(`${isoDayFromToday()}T12:00`).getTime(),
+  ).toBeCloseTo(30 * 86_400_000, -7)
 })

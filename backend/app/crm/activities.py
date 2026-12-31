@@ -1,15 +1,16 @@
 """Activities: what happened with a contact or deal, and the timelines that show it."""
 
 from datetime import date, datetime
+from typing import TypedDict
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import ColumnElement, Connection, and_, delete, insert, or_, select, update
 
 from app import clock
-from app.crm.fields import Complete, Description, Kind, Moment, OptionalDay, RecordId, check_exists
+from app.crm.fields import Description, Kind, Moment, OptionalDay, RecordId, check_exists
 from app.crm.tables import AUTOMATIC_KINDS, activities, contacts, deals
-from app.db import Read, Write
+from app.db import Write
 from app.errors import Missing, Rejected
 
 router = APIRouter(prefix="/api/activities")
@@ -17,18 +18,23 @@ router = APIRouter(prefix="/api/activities")
 TIMELINE_PAGE = 50
 
 
-class ActivityFields(BaseModel):
-    kind: Kind = None
-    description: Description = None
-    occurred_at: Moment = None
+class NewActivity(BaseModel):
+    # Checking the empty defaults is what reports a required field that was left out
+    kind: Kind = Field(None, validate_default=True)
+    description: Description = Field(None, validate_default=True)
+    occurred_at: Moment | None = None
     follow_up_date: OptionalDay = None
     done: bool = False
-
-
-class NewActivity(ActivityFields, Complete):
     contact_id: int | None = None
     deal_id: int | None = None
-    occurred_at: Moment | None = None
+
+
+class ActivityChanges(TypedDict, total=False):
+    kind: Kind
+    description: Description
+    occurred_at: Moment
+    follow_up_date: OptionalDay
+    done: bool
 
 
 class Entry(BaseModel):
@@ -64,9 +70,9 @@ def fetch_timeline(conn: Connection, which: ColumnElement[bool], before: str | N
     query = entries.where(which)
     if before is not None:
         when, id = _read_place(before)
-        query = query.where(or_(
-            activities.c.occurred_at < when, and_(activities.c.occurred_at == when, activities.c.id < id)
-        ))
+        query = query.where(
+            or_(activities.c.occurred_at < when, and_(activities.c.occurred_at == when, activities.c.id < id))
+        )
     rows = conn.execute(query.order_by(*newest_first).limit(TIMELINE_PAGE + 1)).mappings().all()
     items = rows[:TIMELINE_PAGE]
     more = len(rows) > TIMELINE_PAGE
@@ -109,14 +115,14 @@ def log_activity(conn: Write, body: NewActivity):
     now = clock.now()
     values["occurred_at"] = values["occurred_at"] or now
     values["done"] = values["done"] and values["follow_up_date"] is not None
-    added = conn.execute(insert(activities).values(**values, created_at=now, updated_at=now))
-    return get(conn, added.inserted_primary_key[0])
+    row = insert(activities).values(**values, created_at=now, updated_at=now)
+    return get(conn, conn.execute(row.returning(activities.c.id)).scalar_one())
 
 
 @router.patch("/{id}", response_model=Entry)
-def change_activity(conn: Write, id: RecordId, body: ActivityFields):
+def change_activity(conn: Write, id: RecordId, body: ActivityChanges):
     entry = _get_logged(conn, id)
-    changes = body.model_dump(exclude_unset=True)
+    changes = dict(body)
     follow_up_date = changes.get("follow_up_date", entry["follow_up_date"])
     if follow_up_date is None:
         changes["done"] = False

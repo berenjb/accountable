@@ -1,8 +1,8 @@
 """Connections to the database, and how times are stored in it."""
 
 import os
-from collections.abc import Iterator
-from datetime import datetime, timezone
+from collections.abc import Generator
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
@@ -25,13 +25,13 @@ class UtcDateTime(TypeDecorator):
     def process_bind_param(self, value: datetime | None, dialect):
         if value is None:
             return None
-        value = value.astimezone(timezone.utc)
+        value = value.astimezone(UTC)
         return value.replace(tzinfo=None) if dialect.name == "sqlite" else value
 
     def process_result_value(self, value: datetime | None, dialect):
         if value is None:
             return None
-        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value
 
 
 def path() -> Path:
@@ -66,12 +66,12 @@ def _engine(file: Path) -> Engine:
     return made
 
 
-def reading() -> Iterator[Connection]:
+def reading() -> Generator[Connection]:
     with engine().connect() as connection:
         yield connection
 
 
-def writing() -> Iterator[Connection]:
+def writing() -> Generator[Connection]:
     """One transaction: saved if all goes well, undone if anything fails."""
     with engine().execution_options(writing=True).begin() as connection:
         yield connection

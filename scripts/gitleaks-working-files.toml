@@ -1,0 +1,7 @@
+# For the working files only. The history is checked with gitleaks' own rules, where no .env is allowed.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The root .env, which git ignores"
+paths = ['''^\.env$''']

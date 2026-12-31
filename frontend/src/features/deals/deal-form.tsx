@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { FormDialog } from '@/components/dialog'
 import { Field, Select, TextInput } from '@/components/fields'
@@ -52,20 +52,42 @@ type DealFormProps = {
   onClose: () => void
 }
 
+function newDeal(start: DealFormProps['start']): z.input<typeof schema> {
+  const stage = start?.stage ?? 'New'
+  return {
+    name: '',
+    organization_id: start?.organization ?? null,
+    main_contact_id: null,
+    stage,
+    value: '',
+    probability: String(USUAL_PROBABILITY[stage]),
+    close_date: isoDayFromToday(isOpen(stage) ? DAYS_TO_CLOSE : 0),
+  }
+}
+
+const valuesOf = (deal: Deal): z.input<typeof schema> => ({
+  name: deal.name,
+  organization_id: { id: deal.organization_id, name: deal.organization_name },
+  main_contact_id: deal.main_contact_id ? { id: deal.main_contact_id, name: deal.main_contact_name! } : null,
+  stage: deal.stage,
+  value: formatCount(deal.value),
+  probability: String(deal.probability),
+  close_date: deal.close_date,
+})
+
 export function DealForm({ deal, start, onClose }: DealFormProps) {
-  const startStage = deal?.stage ?? start?.stage ?? 'New'
-  const startDate = deal?.close_date ?? isoDayFromToday(isOpen(startStage) ? DAYS_TO_CLOSE : 0)
-  const { register, control, handleSubmit, setError, setValue, getValues, watch, formState: { errors } } = useForm({
+  const startValues = deal ? valuesOf(deal) : newDeal(start)
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    setValue,
+    getValues,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: deal?.name ?? '',
-      organization_id: deal ? { id: deal.organization_id, name: deal.organization_name } : (start?.organization ?? null),
-      main_contact_id: deal?.main_contact_id ? { id: deal.main_contact_id, name: deal.main_contact_name! } : null,
-      stage: startStage as Stage,
-      value: deal ? formatCount(deal.value) : '',
-      probability: String(deal?.probability ?? USUAL_PROBABILITY[startStage]),
-      close_date: startDate,
-    },
+    defaultValues: startValues,
   })
   const saving = useSave({
     save: (values: z.output<typeof schema>) => saveDeal(deal?.id, values),
@@ -75,7 +97,7 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
   })
 
   // The date to go back to if someone tries Won or Lost and then changes their mind
-  const openDate = useRef(isOpen(startStage) ? startDate : deal ? startDate : isoDayFromToday(DAYS_TO_CLOSE))
+  const openDate = useRef(deal ? deal.close_date : isoDayFromToday(DAYS_TO_CLOSE))
 
   function changeStage(stage: Stage) {
     const before = getValues('stage')
@@ -93,7 +115,7 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
     }
   }
 
-  const organization = watch('organization_id')
+  const [organization, stage] = useWatch({ control, name: ['organization_id', 'stage'] })
 
   return (
     <FormDialog
@@ -108,10 +130,10 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
       )}
     >
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Name" required error={errors.name?.message} className="col-span-2">
-          {(field) => <TextInput autoFocus {...field} {...register('name')} />}
+        <Field label="Name" required error={errors.name} className="col-span-2">
+          {(field) => <TextInput {...field} {...register('name')} />}
         </Field>
-        <Field label="Organization" required error={errors.organization_id?.message}>
+        <Field label="Organization" required error={errors.organization_id}>
           {(field) => (
             <Controller
               control={control}
@@ -132,7 +154,7 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
             />
           )}
         </Field>
-        <Field label="Main contact" error={errors.main_contact_id?.message}>
+        <Field label="Main contact" error={errors.main_contact_id}>
           {(field) => (
             <Controller
               control={control}
@@ -151,16 +173,18 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
             />
           )}
         </Field>
-        <Field label="Stage" required error={errors.stage?.message}>
-          {(field) => <Select {...field} value={watch('stage')} options={STAGES} onChange={changeStage} />}
+        <Field label="Stage" required error={errors.stage}>
+          {(field) => <Select {...field} value={stage} options={STAGES} onChange={changeStage} />}
         </Field>
-        <Field label="Value in US dollars" required error={errors.value?.message}>
-          {(field) => <TextInput className="num" inputMode="numeric" placeholder="$0" {...field} {...register('value')} />}
+        <Field label="Value in US dollars" required error={errors.value}>
+          {(field) => (
+            <TextInput className="num" inputMode="numeric" placeholder="$0" {...field} {...register('value')} />
+          )}
         </Field>
-        <Field label="Probability of close, %" required error={errors.probability?.message}>
+        <Field label="Probability of close, %" required error={errors.probability}>
           {(field) => <TextInput className="num" inputMode="numeric" {...field} {...register('probability')} />}
         </Field>
-        <Field label="Close date" required error={errors.close_date?.message}>
+        <Field label="Close date" required error={errors.close_date}>
           {(field) => <TextInput type="date" max="9999-12-31" className="num" {...field} {...register('close_date')} />}
         </Field>
       </div>

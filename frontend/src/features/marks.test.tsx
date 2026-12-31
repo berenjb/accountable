@@ -18,7 +18,13 @@ test.each(CONTACT_STATUSES)('the %s status says its name', (status) => {
 })
 
 test('warnings have a word and an icon', () => {
-  const { container } = render(<><LateMark /><OverdueMark /><TodayMark /></>)
+  const { container } = render(
+    <>
+      <LateMark />
+      <OverdueMark />
+      <TodayMark />
+    </>,
+  )
   for (const word of ['Late', 'Overdue', 'Today']) expect(screen.getByText(word)).toBeVisible()
   expect(container.querySelectorAll('svg')).toHaveLength(3)
 })

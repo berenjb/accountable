@@ -49,26 +49,42 @@ def test_the_dashboard_and_pipeline_respond(api, records):
     assert api.get("/pipeline")["open"]["count"] == 1
 
 
-@pytest.mark.parametrize("method, path, body", [
-    *(
-        (method, f"/{kind}/99{rest}", body)
-        for kind in ("organizations", "contacts", "deals")
-        for method, rest, body in [
-            ("GET", "", None), ("PATCH", "", {"name": "x"}), ("DELETE", "", None),
-            ("GET", "/delete-impact", None), ("GET", "/timeline", None),
-        ]
-    ),
-    ("POST", "/deals/99/move", {"stage": "Won"}),
-    ("PATCH", "/activities/99", {"done": True}),
-    ("DELETE", "/activities/99", None),
-])
+@pytest.mark.parametrize(
+    "method, path, body",
+    [
+        *(
+            (method, f"/{kind}/99{rest}", body)
+            for kind in ("organizations", "contacts", "deals")
+            for method, rest, body in [
+                ("GET", "", None),
+                ("PATCH", "", {"name": "x"}),
+                ("DELETE", "", None),
+                ("GET", "/delete-impact", None),
+                ("GET", "/timeline", None),
+            ]
+        ),
+        ("POST", "/deals/99/move", {"stage": "Won"}),
+        ("PATCH", "/activities/99", {"done": True}),
+        ("DELETE", "/activities/99", None),
+    ],
+)
 def test_a_missing_record_is_a_404(client, method, path, body):
     response = client.request(method, f"/api{path}", json=body)
     assert response.status_code == 404
     assert response.json()["message"].endswith("no longer exists")
 
 
-@pytest.mark.parametrize("path", ["/organizations/abc", "/contacts/NaN", "/deals/1.5", "/deals/abc/timeline", f"/deals/{10**20}", f"/deals/-{10**20}"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/organizations/abc",
+        "/contacts/NaN",
+        "/deals/1.5",
+        "/deals/abc/timeline",
+        f"/deals/{10**20}",
+        f"/deals/-{10**20}",
+    ],
+)
 def test_an_address_that_is_no_record_is_a_404(client, path):
     response = client.get(f"/api{path}")
     assert response.status_code == 404

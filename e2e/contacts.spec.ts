@@ -37,7 +37,8 @@ test('add, find, edit and delete a contact', async ({ page }) => {
 
 test('the status filter shows its counts, and a contact added under it starts there', async ({ page }) => {
   const filter = page.getByRole('group', { name: 'Filter by status' })
-  const count = async (name: string) => Number(((await filter.getByRole('button', { name }).textContent()) ?? '').replace(/\D/g, ''))
+  const count = async (name: string) =>
+    Number(((await filter.getByRole('button', { name }).textContent()) ?? '').replace(/\D/g, ''))
   await expect(filter.getByRole('button', { name: 'All' })).toContainText('120')
   const leads = await count('Lead')
   expect((await count('Lead')) + (await count('Qualified')) + (await count('Customer'))).toBe(120)

@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import UTC
 
 import pytest
 
@@ -17,14 +17,17 @@ def test_logged_on_exactly_one_record(client, api):
 
 def test_it_happened_now_unless_changed(api):
     entry = api.post("/activities", kind="Call", description="Hello", contact_id=api.contact())
-    assert entry["occurred_at"] == NOW.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    assert entry["occurred_at"] == NOW.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     assert (entry["follow_up_date"], entry["done"]) == (None, False)
 
 
 def test_every_field_can_be_changed(api):
     id = api.log(contact_id=api.contact())
     changes = {
-        "kind": "Email", "description": "Changed", "occurred_at": "2026-03-01T09:00:00Z", "follow_up_date": days(2),
+        "kind": "Email",
+        "description": "Changed",
+        "occurred_at": "2026-03-01T09:00:00Z",
+        "follow_up_date": days(2),
     }
     entry = api.patch(f"/activities/{id}", **changes)
     assert {key: entry[key] for key in changes} == changes

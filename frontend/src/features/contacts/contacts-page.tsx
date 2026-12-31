@@ -16,14 +16,37 @@ import { StatusChip } from './status-chip'
 const path = (row: { id: number }) => `/contacts/${row.id}`
 
 const columns: Column<ContactRow>[] = [
-  { id: 'name', header: 'Name', cell: (row) => <Link className="font-medium hover:underline" to={path(row)}>{row.name}</Link> },
+  {
+    id: 'name',
+    header: 'Name',
+    cell: (row) => (
+      <Link className="font-medium hover:underline" to={path(row)}>
+        {row.name}
+      </Link>
+    ),
+  },
   {
     id: 'organization',
     header: 'Organization',
-    cell: (row) => row.organization_id && <Link className="link" to={`/organizations/${row.organization_id}`}>{row.organization_name}</Link>,
+    cell: (row) =>
+      row.organization_id && (
+        <Link className="link" to={`/organizations/${row.organization_id}`}>
+          {row.organization_name}
+        </Link>
+      ),
   },
   { id: 'job_title', header: 'Job title', cell: (row) => row.job_title },
-  { id: 'email', header: 'Email', width: '24%', cell: (row) => row.email && <a className="link" href={`mailto:${row.email}`}>{row.email}</a> },
+  {
+    id: 'email',
+    header: 'Email',
+    width: '24%',
+    cell: (row) =>
+      row.email && (
+        <a className="link" href={`mailto:${row.email}`}>
+          {row.email}
+        </a>
+      ),
+  },
   { id: 'phone', header: 'Phone', width: '13%', cell: (row) => <span className="num text-small">{row.phone}</span> },
   { id: 'status', header: 'Status', width: '10%', cell: (row) => <StatusChip status={row.status} /> },
 ]
@@ -40,7 +63,12 @@ export function ContactsPage() {
     <Page
       fixed
       title="Contacts"
-      actions={<Button look="primary" onClick={() => setAdding(true)}><Plus aria-hidden />Add contact</Button>}
+      actions={
+        <Button look="primary" onClick={() => setAdding(true)}>
+          <Plus aria-hidden />
+          Add contact
+        </Button>
+      }
     >
       <DataTable
         noun="contacts"
@@ -72,7 +100,11 @@ export function ContactsPage() {
 
 type Choice = keyof ContactPageData['status_counts']
 
-function StatusFilter({ selected, counts, onSelect }: {
+function StatusFilter({
+  selected,
+  counts,
+  onSelect,
+}: {
   selected: Choice
   counts?: ContactPageData['status_counts']
   onSelect: (choice: Choice) => void

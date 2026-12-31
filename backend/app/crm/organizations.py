@@ -1,15 +1,15 @@
 """Organizations: the companies we do business with."""
 
 from datetime import date
-from typing import Annotated
+from typing import Annotated, TypedDict
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from app import clock
 from app.crm.activities import Timeline, fetch_timeline
-from app.crm.fields import Complete, Name, OptionalText, RecordId, Website
+from app.crm.fields import Name, OptionalText, RecordId, Website
 from app.crm.stages import is_late
 from app.crm.tables import OPEN_STAGES, activities, contacts, deals, organizations
 from app.db import Read, Write
@@ -19,15 +19,19 @@ from app.listing import ListParams, Page, any_case, fetch_page, matches
 router = APIRouter(prefix="/api")
 
 
-class OrganizationFields(BaseModel):
-    name: Name = None
+class NewOrganization(BaseModel):
+    # Checking the empty default is what reports a name that was left out
+    name: Name = Field(None, validate_default=True)
     website: Website = None
     industry: OptionalText = None
     notes: OptionalText = None
 
 
-class NewOrganization(OrganizationFields, Complete):
-    pass
+class OrganizationChanges(TypedDict, total=False):
+    name: Name
+    website: Website
+    industry: OptionalText
+    notes: OptionalText
 
 
 class OrganizationRow(BaseModel):
@@ -92,7 +96,11 @@ def get(conn: Connection, id: int) -> dict:
 
 @router.get("/organizations", response_model=Page[OrganizationRow])
 def list_organizations(conn: Read, params: Annotated[ListParams, Query()]):
-    people = select(contacts.c.organization_id, func.count().label("contacts")).group_by(contacts.c.organization_id).subquery()
+    people = (
+        select(contacts.c.organization_id, func.count().label("contacts"))
+        .group_by(contacts.c.organization_id)
+        .subquery()
+    )
     still_open = (
         select(deals.c.organization_id, func.count().label("open_deals"), func.sum(deals.c.value).label("open_value"))
         .where(deals.c.stage.in_(OPEN_STAGES))
@@ -119,8 +127,8 @@ def list_organizations(conn: Read, params: Annotated[ListParams, Query()]):
 @router.post("/organizations", response_model=Organization, status_code=201)
 def add_organization(conn: Write, body: NewOrganization):
     now = clock.now()
-    added = conn.execute(insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now))
-    return get(conn, added.inserted_primary_key[0])
+    row = insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
+    return get(conn, conn.execute(row.returning(organizations.c.id)).scalar_one())
 
 
 @router.get("/organizations/{id}", response_model=Organization)
@@ -129,9 +137,8 @@ def read_organization(conn: Read, id: RecordId):
 
 
 @router.patch("/organizations/{id}", response_model=Organization)
-def change_organization(conn: Write, id: RecordId, body: OrganizationFields):
-    changes = body.model_dump(exclude_unset=True)
-    conn.execute(update(organizations).where(organizations.c.id == id).values(**changes, updated_at=clock.now()))
+def change_organization(conn: Write, id: RecordId, body: OrganizationChanges):
+    conn.execute(update(organizations).where(organizations.c.id == id).values(**body, updated_at=clock.now()))
     return get(conn, id)
 
 
@@ -148,9 +155,7 @@ def organization_delete_impact(conn: Read, id: RecordId):
     return {
         "contacts": len(organization["contacts"]),
         "deals": len(organization["deals"]),
-        "activities": conn.scalar(
-            select(func.count()).select_from(on_its_deals).where(deals.c.organization_id == id)
-        ),
+        "activities": conn.scalar(select(func.count()).select_from(on_its_deals).where(deals.c.organization_id == id)),
     }
 
 

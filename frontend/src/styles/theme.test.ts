@@ -4,7 +4,9 @@ import { expect, test } from 'vitest'
 import { STAGE_LOOKS } from '@/features/deals/stages'
 
 const css = readFileSync(join(import.meta.dirname, 'theme.css'), 'utf8')
-const colors = Object.fromEntries([...css.matchAll(/--color-([\w-]+): (#[0-9a-f]{6})/g)].map(([, name, hex]) => [name, hex]))
+const colors = Object.fromEntries(
+  [...css.matchAll(/--color-([\w-]+): (#[0-9a-f]{6})/g)].map(([, name, hex]) => [name, hex]),
+)
 
 function brightness(hex: string): number {
   const [red, green, blue] = [1, 3, 5].map((at) => {
@@ -26,7 +28,9 @@ test.each([
   ...['panel', 'page', 'hover', 'green', 'marigold', 'coral', 'green-hover'].map((back) => ['ink', back]),
   ...['panel', 'page'].map((back) => ['muted', back]),
   ...DEEP.flatMap((text) => ['panel', 'page'].map((back) => [text, back])),
-  ['panel', 'raspberry-deep'], ['panel', 'raspberry-hover'], ['panel', 'ink'],
+  ['panel', 'raspberry-deep'],
+  ['panel', 'raspberry-hover'],
+  ['panel', 'ink'],
 ])('small text in %s can be read on %s', (text, back) => {
   expect(contrast(text, back)).toBeGreaterThanOrEqual(4.5)
 })

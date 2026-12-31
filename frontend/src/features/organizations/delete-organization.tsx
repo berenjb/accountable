@@ -10,11 +10,15 @@ export function describeImpact({ contacts, deals, activities }: Impact): string 
     const log = activities > 0 ? ` and ${deals === 1 ? 'its' : 'their'} ${plural(activities, 'activity')}` : ''
     sentences.push(`This also deletes its ${plural(deals, 'deal')}${log}.`)
   }
-  if (contacts > 0) sentences.push(`Its ${plural(contacts, 'contact')} ${contacts === 1 ? 'is' : 'are'} kept, with no organization.`)
+  if (contacts > 0)
+    sentences.push(`Its ${plural(contacts, 'contact')} ${contacts === 1 ? 'is' : 'are'} kept, with no organization.`)
   return sentences.join(' ') || 'It has no contacts or deals.'
 }
 
-export function DeleteOrganization({ organization, ...props }: {
+export function DeleteOrganization({
+  organization,
+  ...props
+}: {
   organization: { id: number; name: string }
   onClose: () => void
   onDeleted?: () => void

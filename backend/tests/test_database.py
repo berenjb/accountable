@@ -21,31 +21,46 @@ def conn():
 
 def deal(**changes):
     return {
-        "name": "Renewal", "organization_id": 1, "stage": "New", "value": 1, "probability": 10, "position": 0,
-        "close_date": date(2026, 4, 1), "created_at": clock.now(), "updated_at": clock.now(), **changes,
+        "name": "Renewal",
+        "organization_id": 1,
+        "stage": "New",
+        "value": 1,
+        "probability": 10,
+        "position": 0,
+        "close_date": date(2026, 4, 1),
+        "created_at": clock.now(),
+        "updated_at": clock.now(),
+        **changes,
     }
 
 
 def activity(**changes):
     return {
-        "kind": "Note", "description": "Hello", "occurred_at": clock.now(),
-        "created_at": clock.now(), "updated_at": clock.now(), **changes,
+        "kind": "Note",
+        "description": "Hello",
+        "occurred_at": clock.now(),
+        "created_at": clock.now(),
+        "updated_at": clock.now(),
+        **changes,
     }
 
 
-@pytest.mark.parametrize("table, values", [
-    (deals, deal(stage="Paused")),
-    (deals, deal(value=-1)),
-    (deals, deal(probability=-1)),
-    (deals, deal(probability=101)),
-    (deals, deal(organization_id=99)),
-    (deals, deal(organization_id=None)),
-    (deals, deal(main_contact_id=99)),
-    (contacts, {"name": "Lee", "status": "Friend", "created_at": clock.now(), "updated_at": clock.now()}),
-    (activities, activity(kind="Meeting", contact_id=1)),
-    (activities, activity()),
-    (activities, activity(contact_id=1, deal_id=1)),
-])
+@pytest.mark.parametrize(
+    "table, values",
+    [
+        (deals, deal(stage="Paused")),
+        (deals, deal(value=-1)),
+        (deals, deal(probability=-1)),
+        (deals, deal(probability=101)),
+        (deals, deal(organization_id=99)),
+        (deals, deal(organization_id=None)),
+        (deals, deal(main_contact_id=99)),
+        (contacts, {"name": "Lee", "status": "Friend", "created_at": clock.now(), "updated_at": clock.now()}),
+        (activities, activity(kind="Meeting", contact_id=1)),
+        (activities, activity()),
+        (activities, activity(contact_id=1, deal_id=1)),
+    ],
+)
 def test_the_database_refuses_bad_rows(conn, table, values):
     with pytest.raises(IntegrityError):
         conn.execute(insert(table).values(**values))
@@ -65,10 +80,17 @@ def test_every_index_exists(conn):
     }
     assert found == {
         ("organizations", ("name",)),
-        ("contacts", ("name",)), ("contacts", ("status",)), ("contacts", ("organization_id",)),
-        ("deals", ("name",)), ("deals", ("organization_id",)), ("deals", ("main_contact_id",)),
-        ("deals", ("stage", "position")), ("deals", ("close_date",)),
-        ("activities", ("contact_id",)), ("activities", ("deal_id",)), ("activities", ("occurred_at",)),
+        ("contacts", ("name",)),
+        ("contacts", ("status",)),
+        ("contacts", ("organization_id",)),
+        ("deals", ("name",)),
+        ("deals", ("organization_id",)),
+        ("deals", ("main_contact_id",)),
+        ("deals", ("stage", "position")),
+        ("deals", ("close_date",)),
+        ("activities", ("contact_id",)),
+        ("activities", ("deal_id",)),
+        ("activities", ("occurred_at",)),
         ("activities", ("follow_up_date",)),
     }
     master = table("sqlite_master", column("name"), column("sql"))

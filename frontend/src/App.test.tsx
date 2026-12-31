@@ -4,17 +4,24 @@ import { expect, test, vi } from 'vitest'
 import { fakeApi, makeDeal, open } from './test-utils'
 
 const user = userEvent.setup({ pointerEventsCheck: 0 })
-const NO_CONTACTS = { items: [], total: 0, page: 1, page_size: 25, status_counts: { All: 0, Lead: 0, Qualified: 0, Customer: 0 } }
+const NO_CONTACTS = {
+  items: [],
+  total: 0,
+  page: 1,
+  page_size: 25,
+  status_counts: { All: 0, Lead: 0, Qualified: 0, Customer: 0 },
+}
 const never = () => new Promise<never>(() => {})
 
-test.each([['/contacts', 'GET /contacts'], ['/', 'GET /dashboard'], ['/deals/1', 'GET /deals/1']])(
-  '%s shows placeholders while it loads',
-  (address, request) => {
-    fakeApi({ [request]: never })
-    open(address)
-    expect(screen.getAllByTestId('placeholder').length).toBeGreaterThan(2)
-  },
-)
+test.each([
+  ['/contacts', 'GET /contacts'],
+  ['/', 'GET /dashboard'],
+  ['/deals/1', 'GET /deals/1'],
+])('%s shows placeholders while it loads', (address, request) => {
+  fakeApi({ [request]: never })
+  open(address)
+  expect(screen.getAllByTestId('placeholder').length).toBeGreaterThan(2)
+})
 
 test('an empty table offers the next step', async () => {
   fakeApi({ 'GET /contacts': () => ({ body: NO_CONTACTS }) })
@@ -39,14 +46,18 @@ test('a failure says what went wrong and can be tried again', async () => {
     return new Response(JSON.stringify(NO_CONTACTS))
   })
   open('/contacts')
-  expect(await screen.findByRole('alert')).toHaveTextContent("Accountable isn't responding. Check that it's still running.")
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "Accountable isn't responding. Check that it's still running.",
+  )
   working = true
   await user.click(screen.getByRole('button', { name: 'Try again' }))
   expect(await screen.findByText(/No contacts yet/)).toBeVisible()
 })
 
 test('a record that no longer exists links back to its table', async () => {
-  const sent = fakeApi({ 'GET /contacts/9': () => ({ status: 404, body: { message: 'This contact no longer exists' } }) })
+  const sent = fakeApi({
+    'GET /contacts/9': () => ({ status: 404, body: { message: 'This contact no longer exists' } }),
+  })
   open('/contacts/9')
   expect(await screen.findByText('This contact no longer exists.')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Go to contacts' })).toHaveAttribute('href', '/contacts')
@@ -55,10 +66,20 @@ test('a record that no longer exists links back to its table', async () => {
 
 test.each([
   ['organization', { id: 1, name: 'Acme', website: null, industry: null, notes: null, contacts: [], deals: [] }],
-  ['contact', {
-    id: 1, name: 'Dana', organization_id: null, organization_name: null, job_title: null, email: null, phone: null,
-    status: 'Lead', deals: [],
-  }],
+  [
+    'contact',
+    {
+      id: 1,
+      name: 'Dana',
+      organization_id: null,
+      organization_name: null,
+      job_title: null,
+      email: null,
+      phone: null,
+      status: 'Lead',
+      deals: [],
+    },
+  ],
   ['deal', makeDeal(1)],
 ])('going back to a deleted %s says it is gone', async (record, body) => {
   let deleted = false

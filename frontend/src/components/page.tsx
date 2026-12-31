@@ -30,7 +30,13 @@ export function Page({ title, beside, actions, fixed, children }: PageProps) {
   )
 }
 
-export function Panel({ title, action, tight, className = '', children }: {
+export function Panel({
+  title,
+  action,
+  tight,
+  className = '',
+  children,
+}: {
   title?: string
   action?: ReactNode
   /** No space under the title, for content that brings its own */
