@@ -36,7 +36,7 @@ Your data is in the `data/` folder. To keep a copy, stop the app and copy the wh
 - **One command for every check:** `npm run check`. `docs/TECH_STACK.md` lists the tools. Everything they found is fixed, with no rule turned off. One finding was a real bug: letters typed into a search box just after a search was sent could be lost.
 - **Hooks:** lefthook checks each commit, and Claude Code runs the quick checks after each turn and can't edit `.env`. `docs/TECH_STACK.md` describes them. In a copy of the repo from before they were added, run `npm install`, then `npx lefthook install`.
 - **CI:** GitHub runs `npm run check` on every push to any branch (`.github/workflows/ci.yml`).
-- **Dark mode:** built from `docs/changes/dark-mode/plan.md`, with a button at the bottom of the sidebar. Screenshots of the dashboard and pipeline in both modes are in the same folder. Light mode was compared with pictures from before the change, at 1440x900 and 1280x800, and only the button is new. The calendar that opens from a date field follows the device's setting and not the app's, which the owner accepted.
+- **Dark mode:** built from `docs/changes/dark-mode/plan.md`, with a button at the bottom of the sidebar. Screenshots of every page in both modes are in the same folder, with three side-by-side sheets (`compare-1.png` to `compare-3.png`). Light mode was compared with pictures from before the change, at 1440x900 and 1280x800, and only the button is new. The calendar that opens from a date field follows the device's setting and not the app's, which the owner accepted.
 
 ## Decisions made while building
 
