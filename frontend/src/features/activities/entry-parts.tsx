@@ -16,7 +16,7 @@ export function KindIcon({ kind }: { kind: Kind }) {
   return (
     <Icon
       aria-hidden
-      className={`size-4 shrink-0 ${kind === 'Became a customer' ? 'text-green-deep' : 'text-muted'}`}
+      className={`size-4 shrink-0 ${kind === 'Became a customer' ? 'text-green-text' : 'text-muted'}`}
     />
   )
 }
@@ -52,14 +52,14 @@ export function EntryTitle({ entry }: { entry: Entry }) {
 }
 
 export const OverdueMark = ({ count }: { count?: number }) => (
-  <span className="inline-flex items-center gap-1 text-label font-semibold whitespace-nowrap text-raspberry-deep">
+  <span className="inline-flex items-center gap-1 text-label font-semibold whitespace-nowrap text-raspberry-text">
     <CircleAlert aria-hidden className="size-3.25" />
     {count === undefined ? 'Overdue' : `${count} overdue`}
   </span>
 )
 
 export const TodayMark = ({ count }: { count?: number }) => (
-  <span className="inline-flex items-center gap-1 text-label font-semibold whitespace-nowrap text-marigold-deep">
+  <span className="inline-flex items-center gap-1 text-label font-semibold whitespace-nowrap text-marigold-text">
     <Clock aria-hidden className="size-3.25" />
     {count === undefined ? 'Today' : `${count} today`}
   </span>

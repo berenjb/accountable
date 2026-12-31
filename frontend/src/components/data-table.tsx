@@ -236,13 +236,13 @@ function RowMenu({ name, onEdit, onDelete }: { name: string; onEdit: () => void;
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-20 min-w-32 rounded-control bg-panel p-1 shadow-float"
+          className="z-20 min-w-32 rounded-control bg-menu p-1 shadow-float"
         >
           <DropdownMenu.Item className={item} onSelect={onEdit}>
             <Pencil aria-hidden />
             Edit
           </DropdownMenu.Item>
-          <DropdownMenu.Item className={`${item} text-raspberry-deep`} onSelect={onDelete}>
+          <DropdownMenu.Item className={`${item} text-raspberry-text`} onSelect={onDelete}>
             <Trash2 aria-hidden />
             Delete
           </DropdownMenu.Item>

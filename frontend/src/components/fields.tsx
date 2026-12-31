@@ -24,7 +24,7 @@ export function Field({ label, required, error, className = '', children }: Fiel
       <label htmlFor={id} className="text-label font-medium text-muted">
         {label}
         {required && (
-          <span aria-hidden className="text-raspberry-deep">
+          <span aria-hidden className="text-raspberry-text">
             {' '}
             *
           </span>
@@ -36,7 +36,7 @@ export function Field({ label, required, error, className = '', children }: Fiel
         ...(message ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` } : {}),
       })}
       {message && (
-        <p id={`${id}-error`} className="text-label font-medium text-raspberry-deep">
+        <p id={`${id}-error`} className="text-label font-medium text-raspberry-text">
           {message}
         </p>
       )}
@@ -77,7 +77,7 @@ export function Select<Option extends string>({
         <Radix.Content
           position="popper"
           sideOffset={4}
-          className="z-30 min-w-(--radix-select-trigger-width) rounded-control bg-panel p-1 shadow-float"
+          className="z-30 min-w-(--radix-select-trigger-width) rounded-control bg-menu p-1 shadow-float"
         >
           <Radix.Viewport>
             {options.map((option) => (

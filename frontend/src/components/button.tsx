@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react'
 
 const LOOKS = {
-  primary: 'bg-green text-ink hover:bg-green-hover',
+  primary: 'bg-green text-on-bright hover:bg-green-hover',
   quiet: 'bg-grey-tint text-ink hover:bg-cerulean-tint',
-  danger: 'bg-raspberry-deep text-panel hover:bg-raspberry-hover',
+  danger: 'bg-raspberry-deep text-on-deep hover:bg-raspberry-hover',
 }
 
 type ButtonProps = ComponentProps<'button'> & { look?: keyof typeof LOOKS }

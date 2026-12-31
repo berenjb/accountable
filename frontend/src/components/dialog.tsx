@@ -21,7 +21,7 @@ export function Dialog({ title, description, initialFocus, onClose, wide, childr
   return (
     <Radix.Root open onOpenChange={(open) => !open && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-20 grid place-items-center overflow-y-auto bg-ink/40 p-6">
+        <Radix.Overlay className="fixed inset-0 z-20 grid place-items-center overflow-y-auto bg-cover p-6">
           <Radix.Content
             className={`w-full rounded-panel bg-panel p-6 shadow-float outline-none ${wide ? 'max-w-[600px]' : 'max-w-[460px]'}`}
             onInteractOutside={(event) => event.preventDefault()}
@@ -79,7 +79,7 @@ export function FormDialog({ title, submitLabel, saving, error, onSubmit, onClos
       <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {children}
         {error && (
-          <p role="alert" className="text-raspberry-deep">
+          <p role="alert" className="text-raspberry-text">
             {error}
           </p>
         )}

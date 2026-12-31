@@ -12,6 +12,7 @@ import {
 } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { Toaster } from 'sonner'
+import { ColorModeButton } from './components/color-mode-button'
 import { Page, Panel } from './components/page'
 import { EmptyState } from './components/states'
 import { ContactPage } from './features/contacts/contact-page'
@@ -61,9 +62,9 @@ export function App() {
           unstyled: true,
           classNames: {
             toast:
-              'flex w-80 items-center gap-2.5 rounded-control bg-ink px-4 py-3 font-sans text-body text-panel shadow-float',
-            success: '[&_svg]:text-green',
-            error: '[&_svg]:text-marigold',
+              'flex w-80 items-center gap-2.5 rounded-control bg-tooltip px-4 py-3 font-sans text-body text-tooltip-text shadow-float',
+            success: '[&_svg]:text-tooltip-success',
+            error: '[&_svg]:text-tooltip-error',
           },
         }}
       />
@@ -86,7 +87,7 @@ function Shell() {
 /** Folds into icons on screens narrower than 1280px. */
 function Sidebar() {
   return (
-    <aside className="sticky top-0 h-screen w-44 shrink-0 bg-panel px-2.5 py-4.5 max-[1280px]:w-14">
+    <aside className="sticky top-0 flex h-screen w-44 shrink-0 flex-col bg-panel px-2.5 py-4.5 max-[1280px]:w-14">
       <p className="px-2.5 pb-4.5 text-brand font-semibold tracking-tight max-[1280px]:h-10 max-[1280px]:pb-0">
         <span className="max-[1280px]:hidden">Accountable</span>
       </p>
@@ -106,6 +107,7 @@ function Sidebar() {
           </NavLink>
         ))}
       </nav>
+      <ColorModeButton />
     </aside>
   )
 }

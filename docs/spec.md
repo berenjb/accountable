@@ -181,7 +181,7 @@ The open stages are New, Qualified, Proposal and Negotiation. Won and Lost are t
 **Light and dark mode.** The app starts in light mode. A button at the bottom of the sidebar, on every page, switches the mode.
 
 - The button names the mode it switches to: a moon icon and "Dark mode" in light mode, a sun icon and "Light mode" in dark mode. When the sidebar is folded, only the icon shows, and the name is still there for screen readers and on hover.
-- The whole app changes at once, without reloading: every page, chart, menu, dialog and message, and the browser's own parts such as scrollbars and date pickers. Anything half-typed stays.
+- The whole app changes at once, without reloading: every page, chart, menu, dialog and message, and the browser's own parts such as scrollbars and date fields. Anything half-typed stays. The one exception is the calendar that opens from a date field: Chrome colors it by the device's own light or dark setting, which the app can't change.
 - The choice is remembered after a refresh or a restart (decision 17). The page opens in the chosen mode, with no flash of the other one.
 
 **Dashboard** (`/`). The landing page: how sales are going at a glance. All figures come from the data, and "last 12 months" means this month and the 11 before it. The header has a greeting that fits the time of day, and an "Add deal" button.
@@ -474,6 +474,7 @@ The white and Midnight text on a brand color have color names of their own in `t
 | Menus and the lists of select boxes and pickers (decision 18) | White | Midnight `#073B4C` |
 | A board card under the pointer | `#F7F9FA` | `#0B1A20` |
 | Grid lines in charts | `#E4EBED` | `#1B3640` |
+| Scrollbars in lists, board columns and long text fields | `#B9C8CD` | `#3B5661` |
 | Tooltips and save messages | Midnight, with white text | Sea Mist, with Midnight text |
 | Icons in save messages | Sea Green for success, Marigold for an error | Deep Sea Green for success, deep Marigold for an error |
 | The cover over the page behind a dialog | Midnight at 40% | Midnight at 70% |

@@ -28,7 +28,7 @@ const fullMonth = (months: Month[], month: string) =>
 
 function ChartTooltip({ main, detail }: { main: string; detail: string }) {
   return (
-    <div className="rounded-control bg-ink px-3 py-2 text-label text-panel shadow-float">
+    <div className="rounded-control bg-tooltip px-3 py-2 text-label text-tooltip-text shadow-float">
       <b className="num block text-body font-semibold">{main}</b>
       {detail}
     </div>
@@ -146,8 +146,8 @@ function SoFar({ value, y }: { value: number; y: number }) {
 
 export function RevenueChart({ months }: { months: Month[] }) {
   const max = Math.max(...months.map((month) => month.value))
-  const line = { stroke: 'var(--color-green-deep)', strokeWidth: 2, isAnimationActive: false, dot: false } as const
-  const activeDot = { r: 5, fill: 'var(--color-green-deep)', stroke: 'var(--color-panel)', strokeWidth: 2 }
+  const line = { stroke: 'var(--color-green-text)', strokeWidth: 2, isAnimationActive: false, dot: false } as const
+  const activeDot = { r: 5, fill: 'var(--color-green-text)', stroke: 'var(--color-panel)', strokeWidth: 2 }
   // The label goes under the line when the line comes down to this month from above
   const below = months[LAST].value < months[LAST - 1].value && months[LAST].value > max * 0.2
   return (
@@ -184,7 +184,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
                 cy={cy}
                 r={5}
                 fill="var(--color-panel)"
-                stroke="var(--color-green-deep)"
+                stroke="var(--color-green-text)"
                 strokeWidth={2}
               />
               <SoFar value={months[LAST].value} y={Number(cy) + (below ? 24 : -12)} />

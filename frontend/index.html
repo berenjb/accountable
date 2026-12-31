@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>Accountable</title>
+    <script>
+      // Runs before anything is drawn, so a dark page never flashes light. src/lib/color-mode.ts saves the choice.
+      try {
+        if (localStorage.getItem('color-mode') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {
+        // The browser can refuse to give access to its storage. The page then opens in light mode.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles/theme.css" />
   </head>
   <body>
     <div id="root"></div>

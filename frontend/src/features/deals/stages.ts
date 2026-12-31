@@ -14,10 +14,10 @@ export const isOpen = (stage: Stage) => stage !== 'Won' && stage !== 'Lost'
 
 /** "on" is the text color that can be read on the fill. */
 export const STAGE_LOOKS: Record<Stage, { fill: string; tint: string; on: string }> = {
-  New: { fill: 'bg-marigold', tint: 'bg-marigold-tint', on: 'text-ink' },
-  Qualified: { fill: 'bg-cerulean', tint: 'bg-cerulean-tint', on: 'text-panel' },
-  Proposal: { fill: 'bg-coral', tint: 'bg-coral-tint', on: 'text-ink' },
-  Negotiation: { fill: 'bg-raspberry-deep', tint: 'bg-raspberry-tint', on: 'text-panel' },
-  Won: { fill: 'bg-green', tint: 'bg-green-tint', on: 'text-ink' },
-  Lost: { fill: 'bg-grey', tint: 'bg-grey-tint', on: 'text-ink' },
+  New: { fill: 'bg-marigold', tint: 'bg-marigold-tint', on: 'text-on-bright' },
+  Qualified: { fill: 'bg-cerulean', tint: 'bg-cerulean-tint', on: 'text-on-deep' },
+  Proposal: { fill: 'bg-coral', tint: 'bg-coral-tint', on: 'text-on-bright' },
+  Negotiation: { fill: 'bg-raspberry-deep', tint: 'bg-raspberry-tint', on: 'text-on-deep' },
+  Won: { fill: 'bg-green', tint: 'bg-green-tint', on: 'text-on-bright' },
+  Lost: { fill: 'bg-grey', tint: 'bg-grey-tint', on: 'text-on-bright' },
 }

@@ -33,7 +33,7 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry: () => vo
   return (
     <div role="alert" className="flex flex-col items-start gap-3 py-2">
       <p className="flex items-center gap-2">
-        <CircleAlert aria-hidden className="size-4 shrink-0 text-raspberry-deep" />
+        <CircleAlert aria-hidden className="size-4 shrink-0 text-raspberry-text" />
         {error.message}
       </p>
       <Button onClick={onRetry}>Try again</Button>

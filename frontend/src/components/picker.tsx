@@ -84,7 +84,7 @@ export function Picker({ value, onChange, queryKey, search, placeholder, clearab
       <Popover.Content
         align="start"
         sideOffset={4}
-        className="z-30 w-(--radix-popover-trigger-width) rounded-control bg-panel p-1.5 shadow-float"
+        className="z-30 w-(--radix-popover-trigger-width) rounded-control bg-menu p-1.5 shadow-float"
       >
         <input
           role="combobox"
@@ -125,7 +125,7 @@ export function Picker({ value, onChange, queryKey, search, placeholder, clearab
           ))}
         </div>
         {results.isSuccess && options.length === 0 && <p className="px-2.5 py-1.5 text-muted">Nothing matches.</p>}
-        {results.isError && <p className="px-2.5 py-1.5 text-raspberry-deep">{results.error.message}</p>}
+        {results.isError && <p className="px-2.5 py-1.5 text-raspberry-text">{results.error.message}</p>}
       </Popover.Content>
     </Popover.Root>
   )

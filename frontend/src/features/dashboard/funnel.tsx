@@ -27,7 +27,7 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
             <Tooltip.Portal>
               <Tooltip.Content
                 sideOffset={-4}
-                className="z-10 rounded-control bg-ink px-3 py-2 text-label text-panel shadow-float"
+                className="z-10 rounded-control bg-tooltip px-3 py-2 text-label text-tooltip-text shadow-float"
               >
                 <b className="num block text-body font-semibold">{formatMoney(value)}</b>
                 {plural(count, 'deal')} reached {stage}

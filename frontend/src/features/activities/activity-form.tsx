@@ -138,7 +138,7 @@ export function ActivityForm({ entry, saving, onSave, onCancel }: ActivityFormPr
           </div>
         </div>
         {errors.root && (
-          <p role="alert" className="text-raspberry-deep">
+          <p role="alert" className="text-raspberry-text">
             {errors.root.message}
           </p>
         )}
