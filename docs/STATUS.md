@@ -21,12 +21,13 @@ Your data is in the `data/` folder. To keep a copy, stop the app and copy the wh
 
 ## Done
 
-- **Plan and design:** `docs/intent.md`, `docs/spec.md`, the mockups in `docs/mockups/` (number 2 was chosen) and `docs/plan.md`.
-- **Build, all eight phases of `docs/plan.md`:** the dev command, the database and rules, the sample data, the API, the tables, the record pages, the pipeline and the dashboard.
+- **Plan and design of the MVP:** `docs/changes/mvp/intent.md`, `docs/spec.md`, the mockups in `docs/mockups/` (number 2 was chosen) and `docs/changes/mvp/plan.md`.
+- **Build, all eight phases of `docs/changes/mvp/plan.md`:** the dev command, the database and rules, the sample data, the API, the tables, the record pages, the pipeline and the dashboard.
 - **Tests:** 278 backend tests, 135 frontend tests and 46 end-to-end tests in Chrome.
-- **Speed:** with the large data set, every page, search, sort and page change took under 0.3 seconds. The board draws all of its cards within that time, so it doesn't need to load them as you scroll (concern 14 in the spec).
+- **Speed:** with the large data set, every page, search, sort and page change took under 0.3 seconds. The board draws all of its cards within that time, so it doesn't need to load them as you scroll (decision 14 in the spec).
 - **Compared with the chosen mockup:** with the mockup's own data in the app, the text on the pipeline matches it to within 1px. The dashboard does too, apart from 1-3px in the row of figures, where the app keeps the four labels level.
 - **Checked in Chrome:** every section at 1280x800 and 1440x900, and the setup on a fresh copy of the repo.
+- **Docs reorganized for future changes:** `docs/spec.md` now describes the whole product as it is today, and each change has its own folder in `docs/changes/`.
 
 ## Decisions made while building
 
@@ -80,4 +81,4 @@ From a fourth review, also on Dec 31, 2026. Both are fixed and have tests:
 
 ## Next
 
-- The owner tries the app and gives the final OK (success criterion 9 in `docs/intent.md`).
+- The owner tries the app and gives the final OK (success criterion 9 in `docs/changes/mvp/intent.md`).
