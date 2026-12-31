@@ -288,7 +288,7 @@ There is no sign-in, so the app only answers the computer it runs on.
 
 ### Speed
 
-With the large data set loaded, every page opens, and every search, sort and page change responds, in under one second on a typical laptop. An end-to-end test checks this.
+With the large data set loaded, every page opens, and every search, sort and page change responds, in under one second on a typical laptop. An end-to-end test checks this. On GitHub's slower machines the test allows two seconds.
 
 ## Design
 

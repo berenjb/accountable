@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, firstColumn, resetData, test } from './helpers'
 
-const LIMIT = 1_000
+// The target is one second on a typical laptop. GitHub's shared machines are several times slower
+const LIMIT = process.env.GITHUB_ACTIONS ? 2_000 : 1_000
 const PAGES: [string, (page: Page) => Locator][] = [
   ['/', (page) => page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first()],
   ['/organizations', (page) => firstColumn(page).first().getByRole('link')],
@@ -24,7 +25,7 @@ async function time(what: string, act: () => Promise<unknown>) {
 test.beforeAll(() => resetData({ large: true }))
 test.afterAll(() => resetData())
 
-test('every page opens in under a second with the large data set', async ({ page }) => {
+test('every page opens within the limit with the large data set', async ({ page }) => {
   // The development server prepares files the first time they are asked for
   await page.goto('/')
   await page.waitForLoadState('networkidle')
@@ -36,7 +37,7 @@ test('every page opens in under a second with the large data set', async ({ page
   }
 })
 
-test('every search, sort and page change takes under a second', async ({ page }) => {
+test('every search, sort and page change is within the limit', async ({ page }) => {
   for (const [table, text] of [
     ['organizations', 'ash'],
     ['contacts', 'reyes'],

@@ -12,13 +12,17 @@ const everyFigure = async (page: Page) => [
 ]
 const totals = (page: Page) => page.locator('dl[aria-label="Open deals"]')
 
-/** Drags to a point in the target, given as a share of its height. */
+/**
+ * Drags to a point in the target, given as a share of its height. The card is held by its middle, because the board
+ * goes by where that is, and the cards' heights change with the sample data.
+ */
 async function drag(page: Page, from: Locator, to: Locator, height: number) {
   const start = (await from.boundingBox())!
   const end = (await to.boundingBox())!
-  await page.mouse.move(start.x + 60, start.y + 20)
+  const middle = start.y + start.height / 2
+  await page.mouse.move(start.x + 60, middle)
   await page.mouse.down()
-  await page.mouse.move(start.x + 70, start.y + 30, { steps: 3 })
+  await page.mouse.move(start.x + 70, middle + 10, { steps: 3 })
   await page.mouse.move(end.x + 60, end.y + end.height * height, { steps: 12 })
   // The other cards make room first, as they would for a person
   await page.waitForTimeout(100)
