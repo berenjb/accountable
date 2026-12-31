@@ -15,6 +15,8 @@ Only read the folder of the change you're working on, which has the same name as
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Checks
 
 Run `npm run check` before calling a piece of work done. It runs every check, even after one fails, then prints a summary and exits with an error if any failed:
