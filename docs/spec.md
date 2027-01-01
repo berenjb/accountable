@@ -255,6 +255,7 @@ The Contacts table also has a status filter: All, Lead, Qualified and Customer, 
 **Forms.** Adding and editing records open in a dialog over the page.
 
 - Required fields are marked. Problems are shown under the field they belong to, in plain words ("Enter a name").
+- Spaces at the start and end of a text field are removed. If nothing is left, an optional field is saved as empty, and a required one is pointed out.
 - The organization and main contact pickers can be searched by typing.
 - A deal's value can be typed with a $ sign and commas, such as "$12,500". "12,50" is refused, because it may mean cents.
 - In the deal form, changing the stage fills in that stage's probability and, for Won or Lost, today's date. You can still change both before saving. Going back to the stage the deal was saved with brings back its saved figures.

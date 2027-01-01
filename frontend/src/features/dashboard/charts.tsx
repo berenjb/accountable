@@ -53,6 +53,7 @@ function MonthChart({
   showMonths,
   formatStep,
   top,
+  bottom,
   highest,
   children,
 }: {
@@ -64,6 +65,8 @@ function MonthChart({
   formatStep: (value: number) => string
   /** Room above the chart */
   top: number
+  /** Room below the chart */
+  bottom: number
   /** The value at the top of the chart */
   highest: number
   children: ReactNode
@@ -81,7 +84,7 @@ function MonthChart({
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
           data={data}
-          margin={{ top, right: 0, bottom: showMonths ? 0 : 6, left: 0 }}
+          margin={{ top, right: 0, bottom, left: 0 }}
           barCategoryGap={1}
           accessibilityLayer={false}
         >
@@ -149,12 +152,14 @@ export function RevenueChart({ months }: { months: Month[] }) {
   const line = { stroke: 'var(--color-green-text)', strokeWidth: 2, isAnimationActive: false, dot: false } as const
   const activeDot = { r: 5, fill: 'var(--color-green-text)', stroke: 'var(--color-panel)', strokeWidth: 2 }
   // The label goes under the line when the line comes down to this month from above
-  const below = months[LAST].value < months[LAST - 1].value && months[LAST].value > max * 0.2
+  const below = months[LAST].value < months[LAST - 1].value
+  const nearBottom = months[LAST].value <= max * 0.2
   return (
     <MonthChart
       months={months}
       highest={max * 1.05}
       top={26}
+      bottom={below && nearBottom ? 28 : 6}
       height={214}
       label="Revenue won each month"
       formatStep={formatMoneyShort}
@@ -204,6 +209,7 @@ export function DealsChart({ months }: { months: Month[] }) {
       showMonths
       months={months}
       top={10}
+      bottom={0}
       highest={Math.max(...months.map((month) => month.count))}
       height={120}
       label="Deals won each month"

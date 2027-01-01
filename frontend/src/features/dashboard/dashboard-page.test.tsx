@@ -73,6 +73,19 @@ test('the charts draw their axes and label this month', async () => {
   expect(deals.getByText('Jun')).toBeInTheDocument()
 })
 
+test.each([0, 10_000, 30_000, 109_000])(
+  'the label for this month is under the line, inside the chart, when revenue falls to %i',
+  async (value) => {
+    await openDashboard({ months: [...months.slice(0, 11), { ...months[11], value }] })
+    const revenue = chart(/^Revenue won each month/)
+    const label = (await within(revenue).findByText(/so far$/)).closest('text')!
+    const point = label.parentElement!.querySelector('circle')!
+    const baseline = Number(label.getAttribute('y'))
+    expect(baseline - 12).toBeGreaterThan(Number(point.getAttribute('cy')) + 5)
+    expect(baseline + 3).toBeLessThan(Number(revenue.querySelector('svg')!.getAttribute('height')))
+  },
+)
+
 test('pointing at a month gives its exact figure', async () => {
   await openDashboard()
   const revenue = chart(/^Revenue won each month/)
