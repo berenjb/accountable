@@ -51,7 +51,7 @@ Claude Code has two subagents, in `.claude/agents/`, and both run on Sonnet:
 - `reviewer` reviews a branch or a commit with `docs/REVIEW.md`. It has no tools for editing files, and a hook of its own, `.claude/hooks/read-only-shell.mjs`, refuses any shell command that isn't on a list of commands that only read
 - `ui-check` checks the running app in the browser against the brand skill and `docs/spec.md`, with the Playwright MCP server in `.mcp.json`. Its screenshots go in `.playwright-mcp/`, which git ignores. Start the app first
 
-GitHub Actions runs the same checks on every push to any branch, in `.github/workflows/ci.yml`. It looks for secrets first, then runs `npm run check`. When the end-to-end tests fail, the run's page has the Playwright report to download.
+GitHub Actions runs the quick checks on every push to any branch, in `.github/workflows/ci.yml`. It looks for secrets first, then runs `npm run check:quick`. It leaves out the end-to-end tests, so run `npm run check` on your own computer before a merge.
 
 Two packages need explaining:
 
